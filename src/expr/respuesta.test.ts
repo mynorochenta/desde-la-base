@@ -71,7 +71,7 @@ describe('leerRespuesta da lo mismo que el lector viejo', () => {
       ["1.2.3", "error No se entiende esa respuesta. Escribe un número como 5, -3 o 3/4."],
       ["0.1234567", "error No se entiende esa respuesta. Escribe un número como 5, -3 o 3/4."],
       ["0.123456", "ok 1929/15625 decimal true"],
-      ["1234567890.5", "error No se entiende esa respuesta. Escribe un número como 5, -3 o 3/4."],
+      ["1234567890.5", "error Ese número es demasiado grande para revisarlo. Prueba con uno más pequeño."], // antes: "No se entiende" (cambio pedido por el autor),
       ["1 1/2", "ok 3/2 mixto true"],
       ["-1 1/2", "ok -3/2 mixto true"],
       ["−1 1/2", "ok -3/2 mixto true"],
@@ -150,7 +150,7 @@ describe('leerRespuesta da lo mismo que el lector viejo', () => {
       ["1 1/2 1", "error No se entiende esa respuesta. Escribe un número como 5, -3 o 3/4."],
       ["½", "error No se entiende esa respuesta. Escribe un número como 5, -3 o 3/4."],
       ["123456789", "ok 123456789 entero true"],
-      ["1234567890", "error No se entiende esa respuesta. Escribe un número como 5, -3 o 3/4."],
+      ["1234567890", "error Ese número es demasiado grande para revisarlo. Prueba con uno más pequeño."], // antes: "No se entiende" (cambio pedido por el autor),
       ["123456789/987654321", "ok 13717421/109739369 fraccion false"],
       ["999999999 1/2", "ok 1999999999/2 mixto true"],
       ["9999999 99/99999999", "ok 10101008989900/1010101 mixto false"],
@@ -164,8 +164,10 @@ describe('leerRespuesta da lo mismo que el lector viejo', () => {
     expect(huella(leerRespuesta, teclado())).toBe('402233 c323c0fd4ad87799')
   })
 
+  // Cambió una vez, a propósito: 7 de estas entradas son números de 10 cifras o
+  // más, que antes decían "No se entiende" y ahora dicen "demasiado grande".
   it('textos al azar con teclas del teléfono y de la computadora', () => {
-    expect(huella(leerRespuesta, alAzar())).toBe('200000 05456f3ec45b17e0')
+    expect(huella(leerRespuesta, alAzar())).toBe('200000 70e1ccb4696302a2')
   })
 
   it('respuestas correctas y equivocadas de cada generador de Aprender', () => {

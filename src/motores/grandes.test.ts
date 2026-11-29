@@ -24,6 +24,11 @@ const GIGANTES = [
   '− 999999999 1/99999999',
   '999999999 999999998/999999999',
   '99999999 1/99999999', // apenas se pasa: 9 999 999 800 000 002
+  '1234567890', // 10 cifras
+  '-12345678901',
+  '1234567890.5',
+  '3/12345678901',
+  '1234567890 1/2',
 ]
 
 describe('respuestas gigantes', () => {
@@ -42,8 +47,12 @@ describe('respuestas gigantes', () => {
     expect(leerRespuesta('999999999')).toMatchObject({ ok: true, tipo: 'entero' })
     expect(leerRespuesta('999999999/999999998')).toMatchObject({ ok: true, tipo: 'fraccion' })
     expect(leerRespuesta('999999999.999999')).toMatchObject({ ok: true, tipo: 'decimal' })
-    // Más de 9 cifras: el mismo mensaje de antes (lo guardan las huellas de respuesta.test.ts).
-    expect(leerRespuesta('1234567890')).toEqual({ ok: false, mensaje: 'No se entiende esa respuesta. Escribe un número como 5, -3 o 3/4.' })
+    // Lo que no es un número sigue diciendo que no se entiende, aunque traiga muchas cifras.
+    const noSeEntiende = 'No se entiende esa respuesta. Escribe un número como 5, -3 o 3/4.'
+    expect(leerRespuesta('0.1234567')).toEqual({ ok: false, mensaje: noSeEntiende })
+    expect(leerRespuesta('1234567890/2/3')).toEqual({ ok: false, mensaje: noSeEntiende })
+    expect(leerRespuesta('1234567890x').ok).toBe(false)
+    expect(leerRespuesta('1234567890x')).not.toEqual({ ok: false, mensaje: DEMASIADO_GRANDE })
   })
 })
 

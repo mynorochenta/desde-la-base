@@ -36,6 +36,9 @@ const DIGITOS = 9
  */
 export const DEMASIADO_GRANDE = 'Ese número es demasiado grande para revisarlo. Prueba con uno más pequeño.'
 
+/** Una tira de 10 cifras o más que no va después del punto decimal. */
+const MUCHAS_CIFRAS = /(?<![.\d])\d{10,}/
+
 /** El valor no cabe exacto en una fracción: no se puede revisar. */
 class Grande extends Error {}
 const DECIMALES = 6
@@ -81,6 +84,9 @@ export function leerRespuesta(texto: string): LecturaRespuesta {
     throw e
   }
   if (lectura) return lectura
+  // Un número de 10 cifras o más: si con cifras de menos sí se leería, no es
+  // que no se entienda, es que es demasiado grande.
+  if (MUCHAS_CIFRAS.test(s) && leerRespuesta(s.replace(new RegExp(MUCHAS_CIFRAS, 'g'), '1')).ok) return { ok: false, mensaje: DEMASIADO_GRANDE }
   if (/[a-zA-Z]/.test(s)) return { ok: false, mensaje: `Escribe solo el número, sin letras. ${AYUDA}` }
   return { ok: false, mensaje: `No se entiende esa respuesta. ${AYUDA}` }
 }
