@@ -1,4 +1,4 @@
-import { leerRespuesta } from './parse'
+import { leerRespuesta } from '../expr/respuesta'
 import type { Ejercicio } from './types'
 
 export type Resultado =

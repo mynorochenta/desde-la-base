@@ -106,6 +106,7 @@ src/
 │                     · tokens.ts    AST → tokens con clave estable, y AST → LaTeX
 │                     · construir.ts atajos para armar árboles con ids elegidos
 │                     · sustituir.ts pone un número en lugar de la letra (la comprobación que ve el estudiante)
+│                     · respuesta.ts lee la respuesta del estudiante (un solo número) con el mismo parser
 ├─ motores/
 │  ├─ tipos.ts      Motor, Solucion, Paso, Frame, Visual
 │  ├─ registro.ts   despachador: usa el primer motor que detecta el problema y verifica
@@ -152,8 +153,13 @@ type Frame = { expr: Nodo; resaltar?: string[] }
 
 - **El AST manda.** Cada frame guarda la expresión como AST, no solo como dibujo. Así las pruebas evalúan cada frame y comprueban que el valor no cambia entre pasos.
 - **Identidad de los términos.** El motor decide qué término es "el mismo" de un paso a otro dándole el mismo id. Es parte de la solución, no de la vista.
-- **Núcleo que se reutiliza:** `engine/fraction.ts`, `engine/rng.ts`, `engine/parse.ts` (para leer respuestas) y `engine/verify.ts` (reglas generales de error: signo y fracción volteada).
-- **Relación con los generadores (meta, pendiente).** Los errores comunes de `src/content/generators/*.ts` deberían pasar al `revisar` de cada motor como reglas, sin duplicarse. Hoy no es así: el motor de aritmética tiene sus reglas en `motores/aritmetica/errores.ts` (calcula el problema con un solo error, sobre el AST) y los generadores calculan sus errores en cada plantilla. Unificarlos es un cambio grande: pedir aprobación antes.
+- **Núcleo que se reutiliza:** `engine/fraction.ts`, `engine/rng.ts`, `expr/respuesta.ts` (para leer respuestas) y `engine/verify.ts` (reglas generales de error: signo y fracción volteada).
+- **Un solo parser (hecho).** Problemas y respuestas se leen con el tokenizador y el parser de `src/expr/parse.ts`. Antes había un lector aparte para respuestas (`src/engine/parse.ts`), que se borró. Decisiones:
+  - `expr/respuesta.ts` tiene el mismo `leerRespuesta`, con los mismos mensajes. Lo usan Aprender (`engine/verify.ts` y `Responder`) y "Revisar mi respuesta" de los dos motores.
+  - Una respuesta es un solo número, así que ahí sí se aceptan decimales (0.5 y 0,5) y el mixto "1 1/2". El tokenizador tiene la opción `decimales`, apagada al leer problemas; Resolver sigue rechazando decimales y preguntando por "1 1/2".
+  - Antes de borrar el lector viejo, el nuevo se comparó con él en más de un millón de entradas (todas las combinaciones del teclado de Aprender hasta 5 teclas, textos al azar, respuestas de cada generador y de "Revisar mi respuesta") y dio lo mismo en todas. `expr/respuesta.test.ts` guarda ese resultado como huellas, para que no cambie.
+  - Falla conocida, igual que antes: un mixto enorme como "999999999 1/99999999" pasa del límite de enteros seguros y lanza un error. Solo se puede escribir con el teclado físico en "Revisar mi respuesta" (20 caracteres). Arreglarlo cambia un comportamiento, así que va aparte.
+- **Relación con los generadores (meta, pendiente).** Los errores comunes de `src/content/generators/*.ts` deberían pasar al `revisar` de cada motor como reglas, sin duplicarse. Hoy no es así: el motor de aritmética tiene sus reglas en `motores/aritmetica/errores.ts` (calcula el problema con un solo error, sobre el AST) y los generadores calculan sus errores en cada plantilla. Unificarlos es un cambio grande: el autor pidió hacerlo en un PR aparte, después de unificar el parser, y hay que mostrarle el plan antes. Los textos de Aprender y de Resolver son distintos y no se cambian sin permiso.
 - **El porqué del orden.** Cada paso de una operación dice por qué va en ese momento (paréntesis, potencias, multiplicar antes de sumar, izquierda a derecha). Lo calcula `porQueAhora` en `pasos.ts`, y en ese caso el paso también ofrece el botón de "Orden de las operaciones".
 - **Revisar mi respuesta.** Cada error típico es una forma equivocada de calcular, por ejemplo ir de izquierda a derecha sin jerarquía o sumar numeradores con numeradores y denominadores con denominadores. Si la respuesta del estudiante coincide con una, se explica ese error y se señala el paso donde se separó del camino correcto.
 - **Practicar uno igual.** Cambia los números del AST con una semilla y conserva la forma. Repite hasta que el resultado sea sencillo: sin división entre cero y con denominadores pequeños.
@@ -254,7 +260,6 @@ La dirección visual es **"A · Cuaderno"**:
 src/
 ├─ engine/        Motor matemático
 │                   · fracciones exactas
-│                   · lector de respuestas
 │                   · RNG con semilla
 │                   · verificador
 ├─ content/       Mapa de conceptos (concepts.ts, grafo.ts) y generadores por tema
@@ -263,7 +268,7 @@ src/
 ├─ storage/       Progreso versionado en localStorage
 │                   · schema.ts valida y migra
 │                   · también tiene codificar/decodificar para el código de exportación
-├─ expr/          Parser → AST, evaluador exacto, tokens y LaTeX (Resolver)
+├─ expr/          Parser → AST, evaluador exacto, tokens y LaTeX, y lector de respuestas (Resolver y Aprender)
 ├─ motores/       Contrato de motores, despachador con verificación, tema cercano
 ├─ resolver/      Campo para escribir el problema, visor de pasos, revisar mi respuesta y la hoja de mini lección
 ├─ screens/       Resolver, Solucion, Inicio (portada de Aprender), Diagnóstico, Resultado, LeccionSignos

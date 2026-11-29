@@ -1,5 +1,5 @@
 import { armar } from '../../engine/ejercicio'
-import { leerRespuesta } from '../../engine/parse'
+import { leerRespuesta } from '../../expr/respuesta'
 import type { Ejercicio } from '../../engine/types'
 import { verificar } from '../../engine/verify'
 import { recorrer, variables, type Nodo } from '../../expr/ast'
