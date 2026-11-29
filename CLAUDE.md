@@ -224,7 +224,7 @@ Los pasos de Resolver tienen controles debajo de la expresión (`VisorPasos.tsx`
 
 ### Lista numerada de pasos (hecho)
 
-La lista "Todos los pasos" (columna derecha en computadora) y "Ver todos los pasos juntos" (teléfono y tablet) salen del mismo componente, `MapaPasos` en `VisorPasos.tsx`, así que se ven igual en todos los motores y con cualquier cantidad de pasos.
+La lista "Resumen de los pasos" (columna derecha en computadora; antes se llamaba "Todos los pasos" y el autor eligió el título nuevo porque se entendía mal) y "Ver todos los pasos juntos" (teléfono y tablet) salen del mismo componente, `MapaPasos` en `VisorPasos.tsx`, así que se ven igual en todos los motores y con cualquier cantidad de pasos.
 
 - Cada paso dice su número escrito: **"Paso 1 · Quita los paréntesis"**, con la expresión que queda debajo. El número es el mismo de "Paso X de Y".
 - Es un `<ol role="list">` sin viñetas: el número va en el texto del botón para que se vea grande y el lector de pantalla lo lea con el título. `role="list"` es porque VoiceOver deja de anunciar la lista cuando se quitan las viñetas con CSS.

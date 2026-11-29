@@ -17,7 +17,7 @@ function pasosDe(problema: string): Paso[] {
 const dibujar = (pasos: Paso[], actual?: number) =>
   renderToStaticMarkup(createElement(MapaPasos, { pasos, actual, alElegir: () => {} }))
 
-// Solo presentación: la lista "Todos los pasos" dice el número de cada paso,
+// Solo presentación: la lista "Resumen de los pasos" dice el número de cada paso,
 // igual que "Paso X de Y", en los dos motores.
 describe('lista numerada de pasos', () => {
   const problemas = ['2 + 3 · 4', '-3 + 5 - (-2) · 4 ÷ 2', '1/2 + 3/4 · 2', '2x - 1 = 8x + 11', '3(x - 2) + x/2 = 5 - (x + 1)']

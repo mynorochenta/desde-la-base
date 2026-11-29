@@ -177,7 +177,7 @@ export function VisorPasos({
       <aside className="pasos-lado" aria-label="Dibujo y lista de pasos">
         {paso.visual && <Dibujo visual={paso.visual} repetir={indice * 1000 + rep} escala={escala} pausado={pausado} />}
         <div className="pasos-mapa">
-          <p className="pasos-visual-titulo">Todos los pasos</p>
+          <p className="pasos-visual-titulo">Resumen de los pasos</p>
           <MapaPasos pasos={pasos} actual={indice} alElegir={alCambiar} />
         </div>
       </aside>
