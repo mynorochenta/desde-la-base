@@ -158,7 +158,7 @@ type Frame = { expr: Nodo; resaltar?: string[] }
   - `expr/respuesta.ts` tiene el mismo `leerRespuesta`, con los mismos mensajes. Lo usan Aprender (`engine/verify.ts` y `Responder`) y "Revisar mi respuesta" de los dos motores.
   - Una respuesta es un solo número, así que ahí sí se aceptan decimales (0.5 y 0,5) y el mixto "1 1/2". El tokenizador tiene la opción `decimales`, apagada al leer problemas; Resolver sigue rechazando decimales y preguntando por "1 1/2".
   - Antes de borrar el lector viejo, el nuevo se comparó con él en más de un millón de entradas (todas las combinaciones del teclado de Aprender hasta 5 teclas, textos al azar, respuestas de cada generador y de "Revisar mi respuesta") y dio lo mismo en todas. `expr/respuesta.test.ts` guarda ese resultado como huellas, para que no cambie.
-  - Falla conocida, igual que antes: un mixto enorme como "999999999 1/99999999" pasa del límite de enteros seguros y lanza un error. Solo se puede escribir con el teclado físico en "Revisar mi respuesta" (20 caracteres). Arreglarlo cambia un comportamiento, así que va aparte.
+  - Un mixto enorme como "999999999 1/99999999" ya no hace caer la app: ver [Números grandes](#números-grandes-y-red-de-seguridad).
 - **Relación con los generadores (meta, pendiente).** Los errores comunes de `src/content/generators/*.ts` deberían pasar al `revisar` de cada motor como reglas, sin duplicarse. Hoy no es así: el motor de aritmética tiene sus reglas en `motores/aritmetica/errores.ts` (calcula el problema con un solo error, sobre el AST) y los generadores calculan sus errores en cada plantilla. Unificarlos es un cambio grande: el autor pidió hacerlo en un PR aparte, después de unificar el parser, y hay que mostrarle el plan antes. Los textos de Aprender y de Resolver son distintos y no se cambian sin permiso.
 - **El porqué del orden.** Cada paso de una operación dice por qué va en ese momento (paréntesis, potencias, multiplicar antes de sumar, izquierda a derecha). Lo calcula `porQueAhora` en `pasos.ts`, y en ese caso el paso también ofrece el botón de "Orden de las operaciones".
 - **Revisar mi respuesta.** Cada error típico es una forma equivocada de calcular, por ejemplo ir de izquierda a derecha sin jerarquía o sumar numeradores con numeradores y denominadores con denominadores. Si la respuesta del estudiante coincide con una, se explica ese error y se señala el paso donde se separó del camino correcto.
@@ -168,6 +168,19 @@ type Frame = { expr: Nodo; resaltar?: string[] }
   - cada paso conserva el valor de la expresión, o el conjunto solución de la ecuación;
   - casos borde: negativos, fracciones, ceros, división entre cero, ecuaciones sin solución o con infinitas soluciones;
   - no detecta problemas que no son suyos (por ejemplo, x² = 4 no es una ecuación lineal).
+
+## Números grandes y red de seguridad (hecho)
+
+Las cuentas usan `Fraction` con números de JavaScript, que solo son exactos hasta 2^53 − 1 (unos 9 000 billones). Si un número se pasa, `Fraction.of` lanza un `RangeError`.
+
+- **Límite:** cada número escrito tiene hasta 9 cifras (`DIGITOS_MAXIMOS` en `parse.ts`), los exponentes van hasta 12 (`EXPONENTE_MAXIMO` en `evaluar.ts`) y todo valor, incluso a mitad de una cuenta, tiene que caber exacto en una fracción. Ningún problema de estudiante se acerca a eso.
+- **Respuestas** (`expr/respuesta.ts`): si el valor no cabe, `leerRespuesta` devuelve el mensaje `DEMASIADO_GRANDE`: "Ese número es demasiado grande para revisarlo. Prueba con uno más pequeño." Lo ven "Revisar mi respuesta" de los dos motores y las respuestas de Aprender, y no cuenta como intento.
+  - Antes, `valorDe` lanzaba un error con el mixto "999999999 1/99999999" (999999999 · 99999999 + 1 ≈ 10^17), y nadie lo atrapaba.
+  - Una respuesta de 10 cifras o más sigue diciendo "No se entiende esa respuesta…", porque así lo guardan las huellas de `respuesta.test.ts`. Cambiar ese mensaje es cambiar las huellas, así que se haría aparte y con permiso.
+- **Problemas** en Resolver: ya estaban protegidos. `evaluar` convierte el `RangeError` en `demasiado-grande`, el despachador atrapa cualquier error de un motor, y `porQueNo` lo dice en palabras ("Los números son demasiado grandes para explicarlo paso a paso" o "Solo resuelvo potencias con exponentes enteros de hasta 12").
+- **Red de seguridad** (`ui/RedDeSeguridad.tsx`): envuelve cada pantalla en `App.tsx` y se reinicia al cambiar de ruta. Ante cualquier error inesperado muestra "Algo salió mal con este problema", un botón "Volver a intentar" y el enlace "Reportar error" (abre el formulario vacío de `site.ts`). No envía ningún dato; el error solo va a la consola del navegador.
+  - Los errores de botones y formularios no llegan solos a la red: `useProtegido` (`ui/useProtegido.ts`) los manda. Lo usan `RevisarRespuesta` y `Responder`.
+- **Pruebas:** `src/motores/grandes.test.ts` (respuestas, problemas, los dos motores, Aprender, miles de textos al azar con números enormes y la red de seguridad).
 
 ## Árbol del porqué
 
