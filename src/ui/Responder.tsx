@@ -5,6 +5,7 @@ import type { Ejercicio } from '../engine/types'
 import { verificar, type Resultado } from '../engine/verify'
 import { Formula } from './Formula'
 import { Marca } from './Marca'
+import { useProtegido } from './useProtegido'
 import { ReportarError } from './ReportarError'
 import { Teclado } from './Teclado'
 import { aplicarTecla } from './teclado-logica'
@@ -36,10 +37,12 @@ export function Responder({
   const [entrada, setEntrada] = useState('')
   const [aviso, setAviso] = useState<string | null>(null)
   const [revision, setRevision] = useState<Revision | null>(null)
+  const protegido = useProtegido()
 
   const revisar = () => {
     if (revision) return
-    const r = verificar(ejercicio, entrada)
+    const r = protegido(() => verificar(ejercicio, entrada))
+    if (!r) return
     if (r.estado === 'invalido') {
       setAviso(r.mensaje)
       return

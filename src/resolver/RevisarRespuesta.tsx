@@ -2,6 +2,7 @@ import { useId, useState, type ReactNode } from 'react'
 import { motion } from 'motion/react'
 import type { Revision } from '../motores/tipos'
 import { Marca } from '../ui/Marca'
+import { useProtegido } from '../ui/useProtegido'
 import { dur } from '../ui/movimiento'
 import { Teclado } from '../ui/Teclado'
 import { aplicarTecla } from '../ui/teclado-logica'
@@ -33,6 +34,7 @@ export function RevisarRespuesta({
   const [entrada, setEntrada] = useState('')
   const [aviso, setAviso] = useState<string | null>(null)
   const [revision, setRevision] = useState<Revision | null>(null)
+  const protegido = useProtegido()
 
   const enviar = (texto = entrada) => {
     if (revision) return
@@ -40,7 +42,8 @@ export function RevisarRespuesta({
       setAviso('Escribe tu respuesta primero.')
       return
     }
-    const r = revisar(texto)
+    const r = protegido(() => revisar(texto))
+    if (!r) return
     if (r.estado === 'invalido') {
       setAviso(r.mensaje)
       return

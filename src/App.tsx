@@ -4,6 +4,7 @@ import { useRuta } from './router'
 import { Resolver } from './screens/Resolver'
 import { Pendiente } from './screens/Pendiente'
 import { BarraSecciones } from './ui/BarraSecciones'
+import { RedDeSeguridad } from './ui/RedDeSeguridad'
 
 // Se cargan solo cuando se abren, para que la portada pese poco.
 const Solucion = lazy(() => import('./screens/Solucion').then((m) => ({ default: m.Solucion })))
@@ -33,9 +34,12 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <div className="app">
         <BarraSecciones />
-        <Suspense fallback={<main className="hoja" aria-busy="true" />}>
-          <Pantalla key={ruta} ruta={ruta} />
-        </Suspense>
+        {/* La red de seguridad se reinicia al cambiar de pantalla (key). */}
+        <RedDeSeguridad key={ruta}>
+          <Suspense fallback={<main className="hoja" aria-busy="true" />}>
+            <Pantalla ruta={ruta} />
+          </Suspense>
+        </RedDeSeguridad>
       </div>
     </MotionConfig>
   )

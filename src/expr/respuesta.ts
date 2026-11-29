@@ -29,6 +29,18 @@ export type LecturaRespuesta =
 const AYUDA = 'Escribe un número como 5, -3 o 3/4.'
 const CERO_ABAJO = 'Abajo de la fracción no puede ir un cero.'
 const DIGITOS = 9
+/**
+ * Para números que se pasan del límite. El límite: cada número de hasta 9
+ * cifras (el mismo de los problemas) y un valor que quepa exacto en una
+ * fracción (numerador y denominador enteros seguros, hasta 2^53 − 1).
+ */
+export const DEMASIADO_GRANDE = 'Ese número es demasiado grande para revisarlo. Prueba con uno más pequeño.'
+
+/** Una tira de 10 cifras o más que no va después del punto decimal. */
+const MUCHAS_CIFRAS = /(?<![.\d])\d{10,}/
+
+/** El valor no cabe exacto en una fracción: no se puede revisar. */
+class Grande extends Error {}
 const DECIMALES = 6
 
 /** Limpia lo que la gente escribe en el teléfono: signos raros, comas, espacios. */
@@ -52,6 +64,7 @@ const todosPegados = (ts: Tok[]) => ts.every((t, k) => k === 0 || pegados(ts[k -
 
 const valorDe = (ast: Nodo): Fraction => {
   const v = evaluar(ast)
+  if (!v.ok && v.motivo === 'demasiado-grande') throw new Grande()
   if (!v.ok) throw new Error(`No se pudo evaluar la respuesta: ${v.motivo}`)
   return v.valor
 }
@@ -63,8 +76,17 @@ const valorDe = (ast: Nodo): Fraction => {
 export function leerRespuesta(texto: string): LecturaRespuesta {
   const s = normalizarRespuesta(texto)
   if (s === '') return { ok: false, mensaje: 'Escribe una respuesta.' }
-  const lectura = leerNumero(s)
+  let lectura: LecturaRespuesta | null
+  try {
+    lectura = leerNumero(s)
+  } catch (e) {
+    if (e instanceof Grande) return { ok: false, mensaje: DEMASIADO_GRANDE }
+    throw e
+  }
   if (lectura) return lectura
+  // Un número de 10 cifras o más: si con cifras de menos sí se leería, no es
+  // que no se entienda, es que es demasiado grande.
+  if (MUCHAS_CIFRAS.test(s) && leerRespuesta(s.replace(new RegExp(MUCHAS_CIFRAS, 'g'), '1')).ok) return { ok: false, mensaje: DEMASIADO_GRANDE }
   if (/[a-zA-Z]/.test(s)) return { ok: false, mensaje: `Escribe solo el número, sin letras. ${AYUDA}` }
   return { ok: false, mensaje: `No se entiende esa respuesta. ${AYUDA}` }
 }
