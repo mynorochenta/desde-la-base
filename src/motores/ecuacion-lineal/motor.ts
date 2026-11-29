@@ -1,5 +1,5 @@
 import { Fraction } from '../../engine/fraction'
-import { leerRespuesta } from '../../engine/parse'
+import { leerRespuesta } from '../../expr/respuesta'
 import { crearRng } from '../../engine/rng'
 import { recorrer, type Nodo } from '../../expr/ast'
 import { evaluar } from '../../expr/evaluar'

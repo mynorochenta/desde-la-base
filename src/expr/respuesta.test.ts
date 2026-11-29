@@ -1,158 +1,178 @@
 import { describe, expect, it } from 'vitest'
-import { conceptos, type ConceptoId } from '../content/concepts'
-import { generar, plantillas } from '../content/generators'
-import type { Fraction } from '../engine/fraction'
-import { leerRespuesta as viejo } from '../engine/parse'
-import { crearRng } from '../engine/rng'
-import { motor as aritmetica } from '../motores/aritmetica/motor'
-import { motor as ecuacion } from '../motores/ecuacion-lineal/motor'
-import { leerProblema } from './parse'
-import { leerRespuesta as nuevo } from './respuesta'
+import { CASOS_REALES, alAzar, deGeneradores, deResolver, huella, resumir, teclado } from './respuesta.casos'
+import { leerRespuesta } from './respuesta'
+
+const valor = (s: string) => {
+  const r = leerRespuesta(s)
+  if (!r.ok) throw new Error(`No se leyó "${s}": ${r.mensaje}`)
+  return r
+}
+
+describe('leerRespuesta', () => {
+  it.each([
+    ['5', '5'],
+    ['-3', '-3'],
+    ['+2', '2'],
+    ['  7 ', '7'],
+    ['−4', '-4'], // signo menos tipográfico
+    ['– 4', '-4'],
+    ['3/4', '3/4'],
+    ['-3/4', '-3/4'],
+    ['3/-4', '-3/4'],
+    ['-3/-4', '3/4'],
+    ['3 / 4', '3/4'],
+    ['6/8', '3/4'],
+    ['1 1/2', '3/2'],
+    ['-1 1/2', '-3/2'],
+    ['0.5', '1/2'],
+    ['0,25', '1/4'],
+    ['-.75', '-3/4'],
+    ['0', '0'],
+  ])('lee %s como %s', (entrada, esperado) => {
+    expect(valor(entrada).valor.toString()).toBe(esperado)
+  })
+
+  it('sabe si la escribiste simplificada', () => {
+    expect(valor('2/3').simplificada).toBe(true)
+    expect(valor('4/6').simplificada).toBe(false)
+    expect(valor('4/2').simplificada).toBe(false)
+    expect(valor('5/1').simplificada).toBe(false)
+    expect(valor('5').simplificada).toBe(true)
+    expect(valor('1 1/2').simplificada).toBe(true)
+    expect(valor('1 2/4').simplificada).toBe(false)
+  })
+
+  it('explica cuando no entiende', () => {
+    for (const s of ['', '   ', 'x=3', 'tres', '3/0', '1/2/3', '--3']) {
+      const r = leerRespuesta(s)
+      expect(r.ok).toBe(false)
+      if (!r.ok) expect(r.mensaje.length).toBeGreaterThan(5)
+    }
+  })
+})
 
 /**
- * Etapa 1 de la unificación: el lector de respuestas nuevo (sobre el parser
- * de src/expr) tiene que dar exactamente lo mismo que el viejo
- * (src/engine/parse.ts) con todo lo que se puede escribir en Aprender y en
- * "Revisar mi respuesta" de Resolver: el valor, el tipo, si está
- * simplificada y el mensaje.
+ * Antes de borrar el lector viejo (src/engine/parse.ts), el nuevo se comparó
+ * con él en más de un millón de entradas y dio lo mismo en todas. Estas
+ * pruebas guardan lo que daba el viejo, para que nada cambie después.
  */
-
-type Resumen = string
-
-/** Todo lo que la pantalla usa de una lectura, en una línea fácil de comparar. */
-function resumir(leer: (s: string) => ReturnType<typeof viejo>, s: string): Resumen {
-  try {
-    const r = leer(s)
-    return r.ok ? `ok ${r.valor.toString()} ${r.tipo} ${r.simplificada}` : `error ${r.mensaje}`
-  } catch (e) {
-    return `lanza ${e instanceof Error ? e.constructor.name : 'algo'}`
-  }
-}
-
-function diferencias(entradas: Iterable<string>): string[] {
-  const r: string[] = []
-  for (const s of entradas) {
-    const a = resumir(viejo, s)
-    const b = resumir(nuevo, s)
-    if (a !== b) r.push(`${JSON.stringify(s)}\n  viejo: ${a}\n  nuevo: ${b}`)
-  }
-  return r
-}
-
-const comparar = (entradas: Iterable<string>) => {
-  const d = diferencias(entradas)
-  expect(d.slice(0, 30).join('\n'), `${d.length} diferencias`).toBe('')
-}
-
-/** Formas en que alguien puede escribir un valor: 3/4, -3/4, 3/-4, 6/8, 0.75, 0,75, mixtos… */
-function formasDe(v: Fraction): string[] {
-  const n = v.num
-  const d = v.den
-  const abs = Math.abs(n)
-  const signo = n < 0 ? '-' : ''
-  const r = [v.toString(), `${n}`, `${n}/${d}`, `${-n}/-${d}`, `${n * 2}/${d * 2}`, `${n}/${d}`.replace('-', '−'), ` ${v.toString()} `, `${signo} ${abs}/${d}`]
-  if (d === 1) r.push(`${n}/1`, `+${n}`, `${signo}${abs}.0`)
-  if (abs > d && d > 1) {
-    const e = Math.floor(abs / d)
-    r.push(`${signo}${e} ${abs % d}/${d}`, `${signo}${e}  ${abs % d} / ${d}`, `${signo}${e} ${(abs % d) * 2}/${d * 2}`, `${signo}${e}${abs % d}/${d}`)
-  }
-  // Decimal exacto, con punto y con coma.
-  let k = d
-  while (k % 2 === 0) k /= 2
-  while (k % 5 === 0) k /= 5
-  if (k === 1 && d > 1) {
-    const dec = (abs / d).toString()
-    r.push(`${signo}${dec}`, `${signo}${dec.replace('.', ',')}`, `${signo}${dec.replace(/^0/, '')}`)
-  }
-  return r
-}
-
-describe('leerRespuesta nuevo = viejo', () => {
+describe('leerRespuesta da lo mismo que el lector viejo', () => {
   it('casos que escriben usuarios reales', () => {
-    comparar([
-      // decimales con punto y con coma
-      '0.5', '0,5', '-0.5', '−0,5', '.5', ',5', '-.75', '5.', '5,', '1.2.3', '0.1234567', '0.123456', '1234567890.5',
-      // mixtos, también negativos
-      '1 1/2', '-1 1/2', '−1 1/2', '- 1 1/2', '1  1/2', '1 1 / 2', '-1 -1/2', '1 -1/2', '1 0/2', '1 5/2', '2 2/4', '1 1/0',
-      // espacios de más
-      '  7 ', ' - 3', '+ 3', '3 / 4', '3/ -4', '3/- 4', '1 2', '12 ', '\t5\n', '5 ', '1 1/2',
-      // signos menos de otros teclados
-      '−4', '–4', '—4', '‐4', '−3/4', '3/−4', '−3/−4',
-      // fracciones negativas
-      '-3/4', '3/-4', '-3/-4', '+3/4', '3/+4', '-0', '0/5', '-0/5', '5/1', '4/6', '3/0', '0/0', '÷', '3÷4', '3⁄4', '3∕4',
-      // vacías o con letras
-      '', ' ', '   ', 'x', 'x=3', 'x = 3', 'X = -2', 'tres', '3x', 'x3', '1/2x', 'abc', 'no', 'no está definido', 'indefinido',
-      // otras cosas raras
-      '--3', '+-3', '-+3', '++3', '1/2/3', '2^2', '(3)', '2+3', '3*4', '3·4', '3:4', '3²', '\\frac{1}{2}', '1/2 1/2', '1 1/2 1', '½',
-      '123456789', '1234567890', '123456789/987654321', '999999999 1/2', '9999999 99/99999999',
-    ])
+    const esperado: Array<[string, string]> = [
+      ["0.5", "ok 1/2 decimal true"],
+      ["0,5", "ok 1/2 decimal true"],
+      ["-0.5", "ok -1/2 decimal true"],
+      ["−0,5", "ok -1/2 decimal true"],
+      [".5", "ok 1/2 decimal true"],
+      [",5", "ok 1/2 decimal true"],
+      ["-.75", "ok -3/4 decimal true"],
+      ["5.", "error No se entiende esa respuesta. Escribe un número como 5, -3 o 3/4."],
+      ["5,", "error No se entiende esa respuesta. Escribe un número como 5, -3 o 3/4."],
+      ["1.2.3", "error No se entiende esa respuesta. Escribe un número como 5, -3 o 3/4."],
+      ["0.1234567", "error No se entiende esa respuesta. Escribe un número como 5, -3 o 3/4."],
+      ["0.123456", "ok 1929/15625 decimal true"],
+      ["1234567890.5", "error No se entiende esa respuesta. Escribe un número como 5, -3 o 3/4."],
+      ["1 1/2", "ok 3/2 mixto true"],
+      ["-1 1/2", "ok -3/2 mixto true"],
+      ["−1 1/2", "ok -3/2 mixto true"],
+      ["- 1 1/2", "ok -3/2 mixto true"],
+      ["1  1/2", "ok 3/2 mixto true"],
+      ["1 1 / 2", "ok 3/2 mixto true"],
+      ["-1 -1/2", "error No se entiende esa respuesta. Escribe un número como 5, -3 o 3/4."],
+      ["1 -1/2", "error No se entiende esa respuesta. Escribe un número como 5, -3 o 3/4."],
+      ["1 0/2", "ok 1 mixto false"],
+      ["1 5/2", "ok 7/2 mixto false"],
+      ["2 2/4", "ok 5/2 mixto false"],
+      ["1 1/0", "error Abajo de la fracción no puede ir un cero."],
+      ["  7 ", "ok 7 entero true"],
+      [" - 3", "ok -3 entero true"],
+      ["+ 3", "ok 3 entero true"],
+      ["3 / 4", "ok 3/4 fraccion true"],
+      ["3/ -4", "ok -3/4 fraccion true"],
+      ["3/- 4", "error No se entiende esa respuesta. Escribe un número como 5, -3 o 3/4."],
+      ["1 2", "error No se entiende esa respuesta. Escribe un número como 5, -3 o 3/4."],
+      ["12 ", "ok 12 entero true"],
+      ["\t5\n", "ok 5 entero true"],
+      ["5 ", "ok 5 entero true"],
+      ["1 1/2", "ok 3/2 mixto true"],
+      ["−4", "ok -4 entero true"],
+      ["–4", "ok -4 entero true"],
+      ["—4", "ok -4 entero true"],
+      ["‐4", "ok -4 entero true"],
+      ["−3/4", "ok -3/4 fraccion true"],
+      ["3/−4", "ok -3/4 fraccion true"],
+      ["−3/−4", "ok 3/4 fraccion true"],
+      ["-3/4", "ok -3/4 fraccion true"],
+      ["3/-4", "ok -3/4 fraccion true"],
+      ["-3/-4", "ok 3/4 fraccion true"],
+      ["+3/4", "ok 3/4 fraccion true"],
+      ["3/+4", "ok 3/4 fraccion true"],
+      ["-0", "ok 0 entero true"],
+      ["0/5", "ok 0 fraccion false"],
+      ["-0/5", "ok 0 fraccion false"],
+      ["5/1", "ok 5 fraccion false"],
+      ["4/6", "ok 2/3 fraccion false"],
+      ["3/0", "error Abajo de la fracción no puede ir un cero."],
+      ["0/0", "error Abajo de la fracción no puede ir un cero."],
+      ["÷", "error No se entiende esa respuesta. Escribe un número como 5, -3 o 3/4."],
+      ["3÷4", "ok 3/4 fraccion true"],
+      ["3⁄4", "ok 3/4 fraccion true"],
+      ["3∕4", "ok 3/4 fraccion true"],
+      ["", "error Escribe una respuesta."],
+      [" ", "error Escribe una respuesta."],
+      ["   ", "error Escribe una respuesta."],
+      ["x", "error Escribe solo el número, sin letras. Escribe un número como 5, -3 o 3/4."],
+      ["x=3", "error Escribe solo el número, sin letras. Escribe un número como 5, -3 o 3/4."],
+      ["x = 3", "error Escribe solo el número, sin letras. Escribe un número como 5, -3 o 3/4."],
+      ["X = -2", "error Escribe solo el número, sin letras. Escribe un número como 5, -3 o 3/4."],
+      ["tres", "error Escribe solo el número, sin letras. Escribe un número como 5, -3 o 3/4."],
+      ["3x", "error Escribe solo el número, sin letras. Escribe un número como 5, -3 o 3/4."],
+      ["x3", "error Escribe solo el número, sin letras. Escribe un número como 5, -3 o 3/4."],
+      ["1/2x", "error Escribe solo el número, sin letras. Escribe un número como 5, -3 o 3/4."],
+      ["abc", "error Escribe solo el número, sin letras. Escribe un número como 5, -3 o 3/4."],
+      ["no", "error Escribe solo el número, sin letras. Escribe un número como 5, -3 o 3/4."],
+      ["no está definido", "error Escribe solo el número, sin letras. Escribe un número como 5, -3 o 3/4."],
+      ["indefinido", "error Escribe solo el número, sin letras. Escribe un número como 5, -3 o 3/4."],
+      ["--3", "error No se entiende esa respuesta. Escribe un número como 5, -3 o 3/4."],
+      ["+-3", "error No se entiende esa respuesta. Escribe un número como 5, -3 o 3/4."],
+      ["-+3", "error No se entiende esa respuesta. Escribe un número como 5, -3 o 3/4."],
+      ["++3", "error No se entiende esa respuesta. Escribe un número como 5, -3 o 3/4."],
+      ["1/2/3", "error No se entiende esa respuesta. Escribe un número como 5, -3 o 3/4."],
+      ["2^2", "error No se entiende esa respuesta. Escribe un número como 5, -3 o 3/4."],
+      ["(3)", "error No se entiende esa respuesta. Escribe un número como 5, -3 o 3/4."],
+      ["2+3", "error No se entiende esa respuesta. Escribe un número como 5, -3 o 3/4."],
+      ["3*4", "error No se entiende esa respuesta. Escribe un número como 5, -3 o 3/4."],
+      ["3·4", "error No se entiende esa respuesta. Escribe un número como 5, -3 o 3/4."],
+      ["3:4", "error No se entiende esa respuesta. Escribe un número como 5, -3 o 3/4."],
+      ["3²", "error No se entiende esa respuesta. Escribe un número como 5, -3 o 3/4."],
+      ["\\frac{1}{2}", "error Escribe solo el número, sin letras. Escribe un número como 5, -3 o 3/4."],
+      ["1/2 1/2", "error No se entiende esa respuesta. Escribe un número como 5, -3 o 3/4."],
+      ["1 1/2 1", "error No se entiende esa respuesta. Escribe un número como 5, -3 o 3/4."],
+      ["½", "error No se entiende esa respuesta. Escribe un número como 5, -3 o 3/4."],
+      ["123456789", "ok 123456789 entero true"],
+      ["1234567890", "error No se entiende esa respuesta. Escribe un número como 5, -3 o 3/4."],
+      ["123456789/987654321", "ok 13717421/109739369 fraccion false"],
+      ["999999999 1/2", "ok 1999999999/2 mixto true"],
+      ["9999999 99/99999999", "ok 10101008989900/1010101 mixto false"],
+    ]
+    expect(esperado.map(([s]) => s)).toEqual(CASOS_REALES)
+    for (const [s, r] of esperado) expect(resumir(leerRespuesta, s), JSON.stringify(s)).toBe(r)
   })
 
+  // Cada huella es "cantidad de entradas" y un resumen de cómo se leyó cada una.
   it('todas las combinaciones del teclado de Aprender hasta 5 teclas', () => {
-    const teclas = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '-', '/', ' ']
-    const todas = function* () {
-      let nivel = ['']
-      for (let largo = 1; largo <= 5; largo++) {
-        const siguiente: string[] = []
-        for (const base of nivel) for (const t of teclas) siguiente.push(base + t)
-        yield* siguiente
-        nivel = siguiente
-      }
-    }
-    comparar(todas())
+    expect(huella(leerRespuesta, teclado())).toBe('402233 c323c0fd4ad87799')
   })
 
-  it('textos al azar con teclas del teléfono y de la computadora, hasta 14 caracteres', () => {
-    const teclas = [...'0123456789', '-', '−', '/', ' ', ' ', '.', ',', '+', 'x', '=', '÷', '\t', '(', ')', '^']
-    const r = crearRng(20261129)
-    const entradas: string[] = []
-    for (let i = 0; i < 200_000; i++) {
-      let s = ''
-      const largo = r.int(1, 14)
-      for (let k = 0; k < largo; k++) s += r.pick(teclas)
-      entradas.push(s)
-    }
-    comparar(entradas)
+  it('textos al azar con teclas del teléfono y de la computadora', () => {
+    expect(huella(leerRespuesta, alAzar())).toBe('200000 05456f3ec45b17e0')
   })
 
   it('respuestas correctas y equivocadas de cada generador de Aprender', () => {
-    const entradas: string[] = []
-    for (const concepto of Object.keys(conceptos) as ConceptoId[]) {
-      for (const tipo of Object.keys(plantillas[concepto])) {
-        for (let semilla = 1; semilla <= 300; semilla++) {
-          const ej = generar(concepto, semilla, tipo)
-          entradas.push(...formasDe(ej.respuesta), ...formasDe(ej.respuesta.neg()))
-          if (!ej.respuesta.isZero()) entradas.push(...formasDe(ej.respuesta.inv()))
-          for (const e of ej.errores) entradas.push(...formasDe(e.valor))
-        }
-      }
-    }
-    comparar(entradas)
+    expect(huella(leerRespuesta, deGeneradores())).toBe('394808 4e70a5a9708cdd99')
   })
 
   it('respuestas de "Revisar mi respuesta" en Resolver', () => {
-    const problemas = ['3/4 + 5/6', '2 + 3 · 4', '-3^2 + (-2)^3', '6 ÷ 2(1 + 2)', '2x - 1 = 8x + 11', '3(x + 2) = 2x - 5', '5x/2 = 3', 'x/3 + 1/2 = 2']
-    const entradas: string[] = []
-    for (const texto of problemas) {
-      const l = leerProblema(texto)
-      if (!l.ok) throw new Error(texto)
-      for (const m of [aritmetica, ecuacion]) {
-        const p0 = m.detectar(l.ast)
-        if (!p0) continue
-        for (let semilla = 0; semilla < 150; semilla++) {
-          const p = semilla === 0 ? p0 : m.parecido(p0, semilla)
-          if (!p) continue
-          const s = m.resolver(p)
-          const valor = s.resultado.tipo === 'valor' || s.resultado.tipo === 'solucion' ? s.resultado.valor : null
-          if (!valor) continue
-          for (const forma of [...formasDe(valor), ...formasDe(valor.neg())]) {
-            // Lo que escribe el estudiante y lo que queda después de quitar "x =".
-            entradas.push(forma, `x = ${forma}`, `x=${forma}`, `X = ${forma}`, forma.trim())
-          }
-        }
-      }
-    }
-    entradas.push('no está definido', 'no tiene solución', 'infinitas', 'x', 'x =', '= 3')
-    comparar(entradas)
+    expect(huella(leerRespuesta, deResolver())).toBe('143126 26a0486c13ca5480')
   })
 })
