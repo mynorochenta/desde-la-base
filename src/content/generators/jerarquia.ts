@@ -1,6 +1,7 @@
 import { f } from '../../engine/fraction'
 import { par } from '../../engine/latex'
 import type { Plantillas } from './tipos'
+import { deIzquierdaADerecha, ignorarParentesis, signoTrasProducto } from '../../errores/aritmetica'
 
 const IZQ_A_DER = 'Primero se multiplica o divide, y después se suma o resta. No vayas de izquierda a derecha.'
 
@@ -15,7 +16,7 @@ export const jerarquia: Plantillas = {
       latex: `${a} + ${b} \\cdot ${par(c)}`,
       respuesta: f(a + b * c),
       pista: 'Resuelve primero la multiplicación.',
-      errores: [{ id: 'izquierda-a-derecha', valor: f((a + b) * c), mensaje: IZQ_A_DER }],
+      errores: [{ id: 'izquierda-a-derecha', valor: deIzquierdaADerecha([f(a), f(b), f(c)], ['suma', 'producto']), mensaje: IZQ_A_DER }],
       datos: { a, b, c },
     }
   },
@@ -31,10 +32,10 @@ export const jerarquia: Plantillas = {
       respuesta: f(a - b * c),
       pista: 'Resuelve primero la multiplicación, y cuida el signo menos que está antes.',
       errores: [
-        { id: 'izquierda-a-derecha', valor: f((a - b) * c), mensaje: IZQ_A_DER },
+        { id: 'izquierda-a-derecha', valor: deIzquierdaADerecha([f(a), f(b), f(c)], ['resta', 'producto']), mensaje: IZQ_A_DER },
         {
           id: 'signo-tras-producto',
-          valor: f(a + b * c),
+          valor: signoTrasProducto(a, b, c),
           mensaje: `El menos que está antes del ${b} también afecta al resultado de la multiplicación.`,
         },
       ],
@@ -55,7 +56,7 @@ export const jerarquia: Plantillas = {
       errores: [
         {
           id: 'ignoro-parentesis',
-          valor: f(a * b + c),
+          valor: ignorarParentesis(a, b, c),
           mensaje: 'Lo que está entre paréntesis se resuelve primero (o el número de afuera multiplica a los dos de adentro).',
         },
       ],
@@ -73,7 +74,7 @@ export const jerarquia: Plantillas = {
       latex: `${a} + ${par(b)} \\div ${par(c)}`,
       respuesta: f(a + b / c),
       pista: 'Resuelve primero la división.',
-      errores: [{ id: 'izquierda-a-derecha', valor: f(a + b, c), mensaje: IZQ_A_DER }],
+      errores: [{ id: 'izquierda-a-derecha', valor: deIzquierdaADerecha([f(a), f(b), f(c)], ['suma', 'division']), mensaje: IZQ_A_DER }],
       datos: { a, b, c },
     }
   },

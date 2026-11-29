@@ -1,6 +1,8 @@
 import { f } from '../../engine/fraction'
 import { par } from '../../engine/latex'
 import type { Plantillas } from './tipos'
+import { restaNegativo, sumarCantidades } from '../../errores/aritmetica'
+import { signoCambiado } from '../../errores/generales'
 
 const msgProducto = (negativos: number) =>
   negativos === 2
@@ -25,7 +27,7 @@ export const signos: Plantillas = {
       errores: [
         {
           id: 'sumo-cantidades',
-          valor: f(Math.sign(resp) * (a + b)),
+          valor: sumarCantidades(x, y),
           mensaje: 'Con signos distintos las cantidades no se suman: se restan. Piensa en deudas y pagos.',
         },
       ],
@@ -45,7 +47,7 @@ export const signos: Plantillas = {
       errores: [
         {
           id: 'resta-negativo',
-          valor: f(a - b),
+          valor: restaNegativo(f(a), f(-b)),
           mensaje: `Restar un negativo es sumar: − (−${b}) se convierte en + ${b}.`,
         },
       ],
@@ -67,7 +69,7 @@ export const signos: Plantillas = {
       latex: `${par(x)} \\cdot ${par(y)}`,
       respuesta: f(x * y),
       pista: msgProducto(negativos),
-      errores: [{ id: 'signo-producto', valor: f(-x * y), mensaje: `Revisa el signo. ${msgProducto(negativos)}` }],
+      errores: [{ id: 'signo-producto', valor: signoCambiado(f(x * y)), mensaje: `Revisa el signo. ${msgProducto(negativos)}` }],
       datos: { x, y },
     }
   },
@@ -90,7 +92,7 @@ export const signos: Plantillas = {
       errores: [
         {
           id: 'signo-division',
-          valor: f(-cociente),
+          valor: signoCambiado(f(cociente)),
           mensaje: `Revisa el signo. ${msgProducto(negativos).replace('por', 'entre')}`,
         },
       ],

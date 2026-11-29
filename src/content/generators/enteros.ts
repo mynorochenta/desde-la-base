@@ -1,5 +1,6 @@
 import { f } from '../../engine/fraction'
 import type { Plantillas } from './tipos'
+import { direccionContraria, negativosDanPositivo, restarCantidades } from '../../errores/aritmetica'
 
 export const enteros: Plantillas = {
   recta(r) {
@@ -16,7 +17,7 @@ export const enteros: Plantillas = {
       errores: [
         {
           id: 'direccion',
-          valor: f(avanza ? a - b : a + b),
+          valor: direccionContraria(a, b, avanza),
           mensaje: `Te moviste para el lado contrario. ${avanza ? 'Avanzar es ir a la derecha.' : 'Retroceder es ir a la izquierda.'}`,
         },
       ],
@@ -36,12 +37,12 @@ export const enteros: Plantillas = {
       errores: [
         {
           id: 'negativos-dan-positivo',
-          valor: f(a + b),
+          valor: negativosDanPositivo(a, b),
           mensaje: 'Dos negativos que se suman dan algo más negativo: suma las cantidades y deja el signo menos.',
         },
         {
           id: 'restar-cantidades',
-          valor: f(-Math.abs(a - b)),
+          valor: restarCantidades(a, b),
           mensaje: 'Cuando los dos son negativos no se restan: se juntan. Suma las cantidades.',
         },
       ],
