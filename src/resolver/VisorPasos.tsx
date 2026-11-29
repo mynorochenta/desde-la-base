@@ -5,8 +5,9 @@ import type { Paso, Visual } from '../motores/tipos'
 import { href, rutas } from '../router'
 import { Balanza } from '../ui/Balanza'
 import { ExpresionAnimada } from '../ui/ExpresionAnimada'
-import { dur } from '../ui/movimiento'
+import { dur, factorDe, velocidades } from '../ui/movimiento'
 import { usePrefersReducedMotion } from '../ui/useReducedMotion'
+import { useVelocidad } from '../ui/velocidad'
 import './Pasos.css'
 
 // La recta (Mafs y GSAP) pesa: se carga solo cuando un paso la usa.
@@ -23,12 +24,19 @@ function describirRecta(m: Saltos): string {
   return `Recta numérica: empiezas en ${menos(m.inicio)}, te mueves ${paso} hacia la ${lado} y llegas a ${menos(fin)}.`
 }
 
-function Dibujo({ visual, repetir }: { visual: Visual; repetir: number }) {
+function Dibujo({ visual, repetir, escala, pausado }: { visual: Visual; repetir: number; escala: number; pausado: boolean }) {
   if (visual.tipo === 'balanza') {
     return (
       <div className="pasos-visual">
         <p className="pasos-visual-titulo">En la balanza</p>
-        <Balanza key={repetir} izq={visual.izq} der={visual.der} operacion={visual.operacion} equilibrada={visual.equilibrada} />
+        <Balanza
+          key={repetir}
+          izq={visual.izq}
+          der={visual.der}
+          operacion={visual.operacion}
+          equilibrada={visual.equilibrada}
+          escala={escala}
+        />
       </div>
     )
   }
@@ -37,7 +45,14 @@ function Dibujo({ visual, repetir }: { visual: Visual; repetir: number }) {
     <div className="pasos-visual">
       <p className="pasos-visual-titulo">En la recta numérica</p>
       <Suspense fallback={<p className="sr-only">{describirRecta(modelo)}</p>}>
-        <RectaNumerica modelo={modelo} rango={rangoPara(modelo)} repetir={repetir} descripcion={describirRecta(modelo)} />
+        <RectaNumerica
+          modelo={modelo}
+          rango={rangoPara(modelo)}
+          repetir={repetir}
+          descripcion={describirRecta(modelo)}
+          escala={escala}
+          pausado={pausado}
+        />
       </Suspense>
     </div>
   )
@@ -61,10 +76,49 @@ export function Temas({ paso, problema }: { paso: Paso; problema: string }) {
   )
 }
 
+/** Velocidad, pausa y repetir de la animación del paso. */
+function Controles({
+  pausado,
+  alPausar,
+  alRepetir,
+}: {
+  pausado: boolean
+  alPausar: () => void
+  alRepetir: () => void
+}) {
+  const [velocidad, elegir] = useVelocidad()
+  return (
+    <div className="pasos-control">
+      <div className="pasos-control-botones">
+        <button type="button" className="pasos-control-boton" onClick={alPausar}>
+          <span aria-hidden="true">{pausado ? '▶' : '❚❚'}</span> {pausado ? 'Seguir' : 'Pausar'}
+        </button>
+        <button type="button" className="pasos-control-boton" onClick={alRepetir}>
+          <span aria-hidden="true">↺</span> Repetir
+        </button>
+      </div>
+      <div className="pasos-velocidad">
+        <span className="pasos-velocidad-titulo" id="pasos-velocidad">
+          Velocidad
+        </span>
+        <div className="pasos-segmento" role="group" aria-labelledby="pasos-velocidad">
+          {velocidades.map((v) => (
+            <button key={v.id} type="button" aria-pressed={v.id === velocidad} onClick={() => elegir(v.id)}>
+              {v.nombre}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 /**
  * Un paso a la vez. Al llegar a un paso, la expresión pasa sola por sus
- * momentos (antes → después) y los términos viajan a su lugar nuevo. Con
- * "reducir movimiento" se muestra directo el último momento.
+ * momentos (antes → después) y los términos viajan a su lugar nuevo. La
+ * velocidad elegida multiplica las duraciones de movimiento.ts, y la pausa
+ * detiene el avance donde va. Con "reducir movimiento" se muestra directo el
+ * último momento, sin controles.
  */
 export function VisorPasos({
   pasos,
@@ -78,23 +132,27 @@ export function VisorPasos({
   alCambiar: (i: number) => void
 }) {
   const reducir = usePrefersReducedMotion()
+  const [velocidad] = useVelocidad()
+  const escala = factorDe(velocidad)
   const [rep, setRep] = useState(0)
   const paso = pasos[indice]
   const n = paso.frames.length
   const clave = `${indice}-${rep}`
-  // `clave` dice a qué paso y repetición corresponde el momento guardado.
+  // `clave` dice a qué paso y repetición corresponden el momento y la pausa.
+  // Al cambiar de paso o repetir, la animación empieza sin pausa.
   const [momento, setMomento] = useState({ clave: '', f: 0 })
+  const [pausa, setPausa] = useState('')
+  const pausado = pausa === clave
   const f = reducir ? n - 1 : momento.clave === clave ? momento.f : 0
 
   useEffect(() => {
-    if (reducir) return
-    const relojes = Array.from({ length: n - 1 }, (_, k) =>
-      window.setTimeout(() => setMomento({ clave, f: k + 1 }), (k + 1) * dur.pausa * 1000),
-    )
-    return () => relojes.forEach((r) => window.clearTimeout(r))
-  }, [clave, n, reducir])
+    if (reducir || pausado || f >= n - 1) return
+    const reloj = window.setTimeout(() => setMomento({ clave, f: f + 1 }), dur.pausa * escala * 1000)
+    return () => window.clearTimeout(reloj)
+  }, [clave, f, n, reducir, pausado, escala])
 
   const ultimo = indice === pasos.length - 1
+  const seMueve = n > 1 || !!paso.visual
 
   return (
     <div className="pasos">
@@ -106,15 +164,18 @@ export function VisorPasos({
           <h3 className="pasos-titulo">{paso.titulo}</h3>
         </div>
         <div className="pasos-expresion">
-          <ExpresionAnimada frame={paso.frames[f]} grande />
+          <ExpresionAnimada frame={paso.frames[f]} grande escala={escala} />
         </div>
+        {seMueve && !reducir && (
+          <Controles pausado={pausado} alPausar={() => setPausa(pausado ? '' : clave)} alRepetir={() => setRep((r) => r + 1)} />
+        )}
         <p className="pasos-explicacion">{paso.explicacion}</p>
         {paso.nota && <p className="pasos-nota">{paso.nota}</p>}
         <Temas paso={paso} problema={problema} />
       </div>
 
       <aside className="pasos-lado" aria-label="Dibujo y lista de pasos">
-        {paso.visual && <Dibujo visual={paso.visual} repetir={indice * 1000 + rep} />}
+        {paso.visual && <Dibujo visual={paso.visual} repetir={indice * 1000 + rep} escala={escala} pausado={pausado} />}
         <div className="pasos-mapa">
           <p className="pasos-visual-titulo">Todos los pasos</p>
           <MapaPasos pasos={pasos} actual={indice} alElegir={alCambiar} />
@@ -128,11 +189,6 @@ export function VisorPasos({
         <button type="button" className="boton boton-chico" disabled={ultimo} onClick={() => alCambiar(indice + 1)}>
           Siguiente
         </button>
-        {!reducir && n > 1 && (
-          <button type="button" className="boton-texto" onClick={() => setRep((r) => r + 1)}>
-            Ver otra vez
-          </button>
-        )}
       </div>
     </div>
   )

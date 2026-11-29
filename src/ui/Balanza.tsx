@@ -20,11 +20,14 @@ export function Balanza({
   der,
   operacion,
   equilibrada,
+  escala = 1,
 }: {
   izq: Nodo
   der: Nodo
   operacion?: string
   equilibrada: boolean
+  /** Multiplica las duraciones (la velocidad elegida en los pasos). */
+  escala?: number
 }) {
   let angulo = 0
   if (!equilibrada) {
@@ -46,12 +49,12 @@ export function Balanza({
           className="balanza-operacion"
           initial={{ opacity: 0, y: -18 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: dur.media, ease: curva.entrada, delay: dur.media }}
+          transition={{ duration: dur.media * escala, ease: curva.entrada, delay: dur.media * escala }}
         >
           {operacion}
         </motion.span>
       )}
-      <ExpresionAnimada frame={{ expr: n }} />
+      <ExpresionAnimada frame={{ expr: n }} escala={escala} />
     </div>
   )
 
@@ -62,7 +65,7 @@ export function Balanza({
           className="balanza-brazo"
           initial={{ rotate: 0 }}
           animate={{ rotate: angulo }}
-          transition={{ duration: dur.lenta, ease: curva.rebote, delay: dur.media }}
+          transition={{ duration: dur.lenta * escala, ease: curva.rebote, delay: dur.media * escala }}
         >
           <div className="balanza-lado">
             {carga(izq)}

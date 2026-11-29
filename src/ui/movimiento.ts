@@ -25,3 +25,23 @@ export const curvaGsap = {
   salida: 'power3.in',
   rebote: 'back.out(1.7)',
 } as const
+
+/**
+ * Velocidades de los pasos de Resolver. Cada una multiplica las duraciones de
+ * arriba (`dur`): 2 hace que todo tarde el doble. No son duraciones nuevas.
+ */
+export const velocidades = [
+  { id: 'muy-lento', nombre: 'Muy lento', factor: 2.5 },
+  { id: 'lento', nombre: 'Lento', factor: 1.75 },
+  { id: 'normal', nombre: 'Normal', factor: 1 },
+  { id: 'rapido', nombre: 'Rápido', factor: 0.6 },
+] as const
+
+export type VelocidadId = (typeof velocidades)[number]['id']
+
+/** La velocidad inicial: quien está aprendiendo necesita tiempo para seguir cada paso. */
+export const velocidadInicial: VelocidadId = 'lento'
+
+export function factorDe(id: VelocidadId): number {
+  return velocidades.find((v) => v.id === id)?.factor ?? 1
+}

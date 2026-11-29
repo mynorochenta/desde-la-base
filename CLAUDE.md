@@ -212,6 +212,16 @@ Cada frame se dibuja como una lista de tokens con clave estable. Al pasar de un 
 - **Fracciones:** un token de fracción tiene su numerador y su denominador como tokens hijos, para que un número pueda subir o bajar.
 - **Movimiento reducido:** sin desplazamiento, solo el cambio de estado.
 
+### Velocidad, pausa y repetir (hecho)
+
+Los pasos de Resolver tienen controles debajo de la expresión (`VisorPasos.tsx`):
+
+- **Velocidad:** muy lento, lento, normal y rápido; **lento** es la inicial. Cada una es un factor (`velocidades` en `src/ui/movimiento.ts`) que multiplica los tokens `dur`; no hay duraciones nuevas. La expresión, la balanza y la recta usan el mismo factor (prop `escala`).
+- **Se recuerda** en el navegador con `localStorage` (`src/ui/velocidad.ts`, clave `desde-la-base:velocidad`, con try/catch). Si no se puede guardar, funciona igual mientras la página esté abierta.
+- **Pausar / Seguir** detiene el avance de los momentos del paso y la secuencia de la recta (GSAP). Las transiciones cortas de Motion que ya empezaron terminan solas.
+- **Repetir** vuelve a empezar el paso actual, sin pausa. Cambiar de paso también quita la pausa.
+- Con **movimiento reducido** no se muestran estos controles: el paso aparece ya terminado.
+
 ## Diseño
 
 La dirección visual es **"A · Cuaderno"**:
@@ -248,7 +258,7 @@ src/
 ├─ motores/       Contrato de motores, despachador con verificación, tema cercano
 ├─ resolver/      Campo para escribir el problema, visor de pasos, revisar mi respuesta y la hoja de mini lección
 ├─ screens/       Resolver, Solucion, Inicio (portada de Aprender), Diagnóstico, Resultado, LeccionSignos
-├─ ui/            BarraSecciones, ExpresionAnimada, movimiento.ts, Teclado, Responder, RectaNumerica (Mafs), MapaConceptos, Formula (KaTeX)…
+├─ ui/            BarraSecciones, ExpresionAnimada, movimiento.ts, velocidad.ts, Teclado, Responder, RectaNumerica (Mafs), MapaConceptos, Formula (KaTeX)…
 └─ config/        site.ts: enlaces de los formularios externos (reportar error, sugerencias)
 ```
 

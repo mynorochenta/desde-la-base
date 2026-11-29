@@ -38,9 +38,13 @@ function idsDentro(raiz: Nodo, ids: string[] | undefined): Set<string> {
   return r
 }
 
-const transicion = { layout: { duration: dur.media, ease: curva.entrada }, opacity: { duration: dur.rapida } }
+/** `escala` multiplica las duraciones (la velocidad elegida en los pasos). */
+const transicionCon = (escala: number) => ({
+  layout: { duration: dur.media * escala, ease: curva.entrada },
+  opacity: { duration: dur.rapida * escala },
+})
 
-type Marcas = { resaltados: Set<string>; tachados: Set<string>; grupo: string }
+type Marcas = { resaltados: Set<string>; tachados: Set<string>; grupo: string; transicion: ReturnType<typeof transicionCon> }
 
 function Tokens({ lista, marcas }: { lista: Token[]; marcas: Marcas }) {
   return (
@@ -61,7 +65,7 @@ function Tokens({ lista, marcas }: { lista: Token[]; marcas: Marcas }) {
           initial: { opacity: 0 },
           animate: { opacity: 1 },
           exit: { opacity: 0, y: -8 },
-          transition: transicion,
+          transition: marcas.transicion,
           className: clase,
         }
         if (t.tipo === 'frac') {
@@ -95,12 +99,17 @@ function Tokens({ lista, marcas }: { lista: Token[]; marcas: Marcas }) {
   )
 }
 
-export function ExpresionAnimada({ frame, grande = false }: { frame: Frame; grande?: boolean }) {
+export function ExpresionAnimada({ frame, grande = false, escala = 1 }: { frame: Frame; grande?: boolean; escala?: number }) {
   const grupo = useId()
   const lista = useMemo(() => tokens(frame.expr), [frame.expr])
   const marcas = useMemo(
-    () => ({ resaltados: idsDentro(frame.expr, frame.resaltar), tachados: idsDentro(frame.expr, frame.tachar), grupo }),
-    [frame, grupo],
+    () => ({
+      resaltados: idsDentro(frame.expr, frame.resaltar),
+      tachados: idsDentro(frame.expr, frame.tachar),
+      grupo,
+      transicion: transicionCon(escala),
+    }),
+    [frame, grupo, escala],
   )
   return (
     <span className={grande ? 'ea ea-grande' : 'ea'} role="math" aria-label={textoDe(frame.expr)}>

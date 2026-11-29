@@ -1,8 +1,9 @@
-import { useEffectEvent, useLayoutEffect, useState } from 'react'
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { Mafs, MovablePoint, useTransformContext, vec } from 'mafs'
 import 'mafs/core.css'
 import { puntos, type Saltos } from '../lessons/ley-de-signos/saltos'
+import { curvaGsap, dur } from './movimiento'
 import { usePrefersReducedMotion } from './useReducedMotion'
 import './RectaNumerica.css'
 
@@ -119,6 +120,8 @@ export function RectaNumerica({
   alMoverInicio,
   limitesInicio,
   alTerminar,
+  escala = 1,
+  pausado = false,
 }: {
   modelo: Saltos
   rango: [number, number]
@@ -128,12 +131,18 @@ export function RectaNumerica({
   alMoverInicio?: (n: number) => void
   limitesInicio?: readonly [number, number]
   alTerminar?: () => void
+  /** Multiplica las duraciones: 2 hace que la secuencia tarde el doble. */
+  escala?: number
+  /** Detiene la secuencia donde va; al quitarlo, sigue desde ahí. */
+  pausado?: boolean
 }) {
   const reducir = usePrefersReducedMotion()
   // `rep` dice a qué valor de `repetir` corresponde el cuadro; si no coincide, la animación está por empezar.
   const [anim, setAnim] = useState<{ rep: number; cuadro: Cuadro | null }>({ rep: Number.NaN, cuadro: null })
   const terminar = useEffectEvent(() => alTerminar?.())
   const saltosAhora = useEffectEvent(() => ({ n: modelo.saltos.length, voltear: modelo.voltear }))
+  const linea = useRef<gsap.core.Timeline | null>(null)
+  const ajustes = useEffectEvent(() => ({ escala, pausado }))
 
   useLayoutEffect(() => {
     if (reducir) {
@@ -143,20 +152,33 @@ export function RectaNumerica({
     const { n, voltear } = saltosAhora()
     const obj: Cuadro = { dibujo: 0, s: 1, llegada: 0 }
     const tl = gsap.timeline({
-      delay: 0.15,
+      delay: dur.rapida,
+      paused: ajustes().pausado,
       onUpdate: () => setAnim({ rep: repetir, cuadro: { ...obj } }),
       onComplete: () => {
         setAnim({ rep: repetir, cuadro: null })
         terminar()
       },
     })
-    tl.to(obj, { dibujo: n, duration: n === 1 ? 0.7 : Math.min(2.4, n * 0.38), ease: n === 1 ? 'power1.inOut' : 'none' })
-    if (voltear) tl.to(obj, { s: -1, duration: 0.75, ease: 'power2.inOut' }, '+=0.4')
-    tl.to(obj, { llegada: 1, duration: 0.35, ease: 'back.out(2)' }, '+=0.1')
+    // Duraciones de movimiento.ts: un salto solo dura "lenta"; varios, "media" cada uno (hasta 4 × lenta).
+    tl.to(obj, { dibujo: n, duration: n === 1 ? dur.lenta : Math.min(4 * dur.lenta, n * dur.media), ease: n === 1 ? 'power1.inOut' : 'none' })
+    if (voltear) tl.to(obj, { s: -1, duration: dur.lenta, ease: 'power2.inOut' }, `+=${dur.media}`)
+    tl.to(obj, { llegada: 1, duration: dur.media, ease: curvaGsap.rebote }, `+=${dur.rapida}`)
+    tl.timeScale(1 / ajustes().escala)
+    linea.current = tl
     return () => {
       tl.kill()
+      linea.current = null
     }
   }, [repetir, reducir])
+
+  // La velocidad y la pausa cambian la secuencia que ya va, sin empezarla de nuevo.
+  useEffect(() => {
+    linea.current?.timeScale(1 / escala)
+  }, [escala])
+  useEffect(() => {
+    linea.current?.paused(pausado)
+  }, [pausado])
 
   const inicial: Cuadro = { dibujo: 0, s: 1, llegada: 0 }
   const cuadro = reducir ? null : anim.rep !== repetir ? inicial : anim.cuadro
