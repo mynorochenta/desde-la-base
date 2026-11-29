@@ -6,7 +6,8 @@ import { evaluar } from '../../expr/evaluar'
 import { latexDe } from '../../expr/tokens'
 import { cambiarNumeros } from '../cambiar'
 import type { Motor, Revision, Solucion } from '../tipos'
-import { ERRORES, erroresPosibles } from './errores'
+import { signoCambiado } from '../../errores/generales'
+import { ERRORES, erroresPosibles } from './mensajes'
 import { analizar } from './lineal'
 import { numero, resolverEcuacion, type SolucionEcuacion } from './pasos'
 
@@ -109,7 +110,7 @@ export function revisarEcuacion(p: ProblemaEcuacion, respuesta: string): Revisio
     const paso = indiceDe(sol, ERRORES[error.id].regla)
     return { estado: 'incorrecto', mensaje: ERRORES[error.id].mensaje, errorId: error.id, ...(paso === undefined ? {} : { paso }) }
   }
-  if (!r.valor.isZero() && v.equals(r.valor.neg())) {
+  if (signoCambiado(r.valor)?.equals(v)) {
     return { estado: 'incorrecto', mensaje: 'El número está bien, pero revisa el signo.', errorId: 'signo' }
   }
   return {

@@ -11,7 +11,7 @@ import type { Nodo } from '../expr/ast'
 import { ejercicioDe, motor as aritmetica } from '../motores/aritmetica/motor'
 import { motor as ecuacion } from '../motores/ecuacion-lineal/motor'
 import { resolverEcuacion } from '../motores/ecuacion-lineal/pasos'
-import { valoresDeEcuacion } from './huellas.adaptador'
+import { erroresPosibles as erroresDeEcuacion } from '../motores/ecuacion-lineal/mensajes'
 import type { Revision } from '../motores/tipos'
 
 /**
@@ -183,7 +183,7 @@ export function* deResolver(): Generator<Linea> {
       } else {
         const res = resolverEcuacion(ast).resultado
         correcta = res.tipo === 'solucion' ? res.valor : null
-        errores = valoresDeEcuacion(ast)
+        errores = erroresDeEcuacion(ast).map((e) => e.valor)
       }
       const clave = `${m.id} ${entrada}`
       for (const v of candidatos(correcta, errores, r)) {
