@@ -111,9 +111,10 @@ src/
 │  ├─ tipos.ts      Motor, Solucion, Paso, Frame, Visual
 │  ├─ registro.ts   despachador: usa el primer motor que detecta el problema y verifica
 │  ├─ cercano.ts    tema más cercano y la razón en palabras (porQueNo) cuando ningún motor puede
-│  ├─ aritmetica/   motor.ts, pasos.ts (pasos y su porqué), numeros.ts, errores.ts, parecido.ts, motor.test.ts
+│  ├─ aritmetica/   motor.ts, pasos.ts (pasos y su porqué), numeros.ts, mensajes.ts (textos de sus errores), parecido.ts, motor.test.ts
 │  ├─ cambiar.ts    cambia los números de un problema y conserva su forma (practicar uno igual)
-│  └─ ecuacion-lineal/ lineal.ts (términos y por qué no es lineal), pasos.ts (balanza), errores.ts, motor.ts, motor.test.ts
+│  └─ ecuacion-lineal/ lineal.ts (términos y por qué no es lineal), pasos.ts (balanza), mensajes.ts (textos y orden de sus errores), motor.ts, motor.test.ts
+├─ errores/        Catálogo de errores típicos que usan Aprender y Resolver (ver Errores típicos)
 ├─ content/mini/    mini lecciones del árbol del porqué, una por concepto (index.ts las junta)
 ├─ resolver/       CampoProblema (MathLive + texto de respaldo), mathlive.ts (carga y teclado),
 │                    VisorPasos, RevisarRespuesta, CajaResultado (resultado y comprobación),
@@ -153,13 +154,13 @@ type Frame = { expr: Nodo; resaltar?: string[] }
 
 - **El AST manda.** Cada frame guarda la expresión como AST, no solo como dibujo. Así las pruebas evalúan cada frame y comprueban que el valor no cambia entre pasos.
 - **Identidad de los términos.** El motor decide qué término es "el mismo" de un paso a otro dándole el mismo id. Es parte de la solución, no de la vista.
-- **Núcleo que se reutiliza:** `engine/fraction.ts`, `engine/rng.ts`, `expr/respuesta.ts` (para leer respuestas) y `engine/verify.ts` (reglas generales de error: signo y fracción volteada).
+- **Núcleo que se reutiliza:** `engine/fraction.ts`, `engine/rng.ts`, `expr/respuesta.ts` (para leer respuestas), `engine/verify.ts` (revisa una respuesta de Aprender) y el catálogo de errores `src/errores/`.
 - **Un solo parser (hecho).** Problemas y respuestas se leen con el tokenizador y el parser de `src/expr/parse.ts`. Antes había un lector aparte para respuestas (`src/engine/parse.ts`), que se borró. Decisiones:
   - `expr/respuesta.ts` tiene el mismo `leerRespuesta`, con los mismos mensajes. Lo usan Aprender (`engine/verify.ts` y `Responder`) y "Revisar mi respuesta" de los dos motores.
   - Una respuesta es un solo número, así que ahí sí se aceptan decimales (0.5 y 0,5) y el mixto "1 1/2". El tokenizador tiene la opción `decimales`, apagada al leer problemas; Resolver sigue rechazando decimales y preguntando por "1 1/2".
   - Antes de borrar el lector viejo, el nuevo se comparó con él en más de un millón de entradas (todas las combinaciones del teclado de Aprender hasta 5 teclas, textos al azar, respuestas de cada generador y de "Revisar mi respuesta") y dio lo mismo en todas. `expr/respuesta.test.ts` guarda ese resultado como huellas, para que no cambie.
   - Un mixto enorme como "999999999 1/99999999" ya no hace caer la app: ver [Números grandes](#números-grandes-y-red-de-seguridad).
-- **Relación con los generadores (meta, pendiente).** Los errores comunes de `src/content/generators/*.ts` deberían pasar al `revisar` de cada motor como reglas, sin duplicarse. Hoy no es así: el motor de aritmética tiene sus reglas en `motores/aritmetica/errores.ts` (calcula el problema con un solo error, sobre el AST) y los generadores calculan sus errores en cada plantilla. Unificarlos es un cambio grande: el autor pidió hacerlo en un PR aparte, después de unificar el parser, y hay que mostrarle el plan antes. Los textos de Aprender y de Resolver son distintos y no se cambian sin permiso.
+- **Errores típicos (hecho):** un solo catálogo para Aprender y Resolver. Ver [Errores típicos](#errores-típicos-hecho).
 - **El porqué del orden.** Cada paso de una operación dice por qué va en ese momento (paréntesis, potencias, multiplicar antes de sumar, izquierda a derecha). Lo calcula `porQueAhora` en `pasos.ts`, y en ese caso el paso también ofrece el botón de "Orden de las operaciones".
 - **Revisar mi respuesta.** Cada error típico es una forma equivocada de calcular, por ejemplo ir de izquierda a derecha sin jerarquía o sumar numeradores con numeradores y denominadores con denominadores. Si la respuesta del estudiante coincide con una, se explica ese error y se señala el paso donde se separó del camino correcto.
 - **Practicar uno igual.** Cambia los números del AST con una semilla y conserva la forma. Repite hasta que el resultado sea sencillo: sin división entre cero y con denominadores pequeños.
@@ -168,6 +169,27 @@ type Frame = { expr: Nodo; resaltar?: string[] }
   - cada paso conserva el valor de la expresión, o el conjunto solución de la ecuación;
   - casos borde: negativos, fracciones, ceros, división entre cero, ecuaciones sin solución o con infinitas soluciones;
   - no detecta problemas que no son suyos (por ejemplo, x² = 4 no es una ecuación lineal).
+
+## Errores típicos (hecho)
+
+Un solo catálogo calcula los errores típicos de las dos secciones: `src/errores/`. Cada función es una forma equivocada de calcular y da el valor al que lleva, o `null` si no aplica. El catálogo no tiene textos: cada sección conserva los suyos.
+
+- **Archivos:**
+  - `aritmetica.ts`: errores de operaciones (izquierda a derecha, entero solo arriba, restar un negativo, potencias, dividir sin voltear…).
+  - `evaluar-con-error.ts`: evalúa un problema completo de Resolver (el AST) con un solo error del catálogo.
+  - `ecuacion.ts`: errores al despejar ax + b = cx + d (signo de x, signo del número, restar el coeficiente, dividir al revés…).
+  - `generales.ts`: signo cambiado, fracción volteada y volteada con signo.
+- **Quién usa qué:**
+  - Aprender: cada plantilla de `content/generators/*.ts` llama al catálogo para el `valor` de sus errores, y deja sus textos (con los números del ejercicio) y su orden. `engine/verify.ts` usa `generales.ts`.
+  - Resolver: `motores/aritmetica/mensajes.ts` y `motores/ecuacion-lineal/mensajes.ts` tienen los textos, los pasos que señalan y el orden.
+  - **El orden importa:** si dos errores dan el mismo valor, gana el primero de la lista de esa sección.
+- **Errores de una sola sección:** están en el catálogo con la marca "Solo Aprender" o "Solo Resolver" y siguen activos solo ahí hasta que el autor decida. Activar uno en la otra sección es agregarlo a su lista, con su texto.
+- **Tres variantes pendientes de decidir.** Cada sección las calcula distinto; se dejaron las dos para que nada cambie:
+  1. Sumar arriba con arriba y abajo con abajo: Resolver simplifica primero (`sumaDirectaSimplificada`: 2/4 + 1/4 → 1/2 + 1/4 → 2/6) y Aprender usa los números como se escribieron (`sumaDirectaComoSeEscribe`: → 3/8).
+  2. El mismo error en una resta: Resolver siempre suma los de abajo; Aprender los resta (y con el mismo denominador no lo detecta, porque abajo quedaría 0).
+  3. Signo del producto o del cociente: Resolver solo lo detecta cuando los dos son negativos (`menosPorMenos`; los demás casos los atrapa la regla general de signo con su mensaje genérico); Aprender siempre (`signoCambiado`).
+- **Pruebas de huella** (`errores/huellas.test.ts`, entradas en `huellas.casos.ts`): antes de borrar los cálculos viejos se guardó lo que detectaban en 1,5 millones de líneas. Cubren cada plantilla de Aprender con 400 semillas (su lista de errores y muchas respuestas), "Revisar mi respuesta" en los dos motores (ejemplos, mini lecciones, sus parecidos, los problemas de Aprender y 4 000 al azar) y "Practicar uno igual". Cada respuesta es un valor de error, la correcta, su negativo, su inversa, los enteros de −20 a 20 o fracciones al azar. Con el catálogo dieron lo mismo en todas.
+- **Lo que se borró:** el cálculo de `motores/aritmetica/errores.ts` y `motores/ecuacion-lineal/errores.ts`, la copia de la regla de signo en el motor de ecuaciones, las reglas sueltas de `verify.ts`, las fórmulas escritas a mano en los 6 generadores y el ayudante `intentar` de `engine/ejercicio.ts`.
 
 ## Números grandes y red de seguridad (hecho)
 
@@ -283,6 +305,7 @@ src/
 │                   · también tiene codificar/decodificar para el código de exportación
 ├─ expr/          Parser → AST, evaluador exacto, tokens y LaTeX, y lector de respuestas (Resolver y Aprender)
 ├─ motores/       Contrato de motores, despachador con verificación, tema cercano
+├─ errores/       Catálogo de errores típicos (cálculo sin textos) que usan Aprender y Resolver
 ├─ resolver/      Campo para escribir el problema, visor de pasos, revisar mi respuesta y la hoja de mini lección
 ├─ screens/       Resolver, Solucion, Inicio (portada de Aprender), Diagnóstico, Resultado, LeccionSignos
 ├─ ui/            BarraSecciones, ExpresionAnimada, movimiento.ts, velocidad.ts, Teclado, Responder, RectaNumerica (Mafs), MapaConceptos, Formula (KaTeX)…
