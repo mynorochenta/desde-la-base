@@ -245,7 +245,7 @@ describe('revisar mi respuesta', () => {
     ['1/2 + 1/3', '2/5', 'suma-directa-fracciones', 'denominador-comun'],
     ['2 + 1/4', '3/4', 'entero-mas-fraccion', 'denominador-comun'],
     ['5 - (-3)', '2', 'resta-negativo', 'resta-negativo'],
-    ['-2 · (-3)', '-6', 'menos-por-menos', 'producto'],
+    ['-2 · (-3)', '-6', 'signo-producto', 'producto'],
     ['2^3', '6', 'potencia-por-base', 'potencia'],
     ['2^-2', '-4', 'potencia-negativa', 'potencia'],
     ['5^0', '0', 'potencia-cero', 'potencia'],

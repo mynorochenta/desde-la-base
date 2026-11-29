@@ -26,3 +26,8 @@ export function volteada(correcta: Fraction): Fraction | null {
 export function volteadaConSigno(correcta: Fraction): Fraction | null {
   return correcta.isZero() || correcta.isInteger() ? null : correcta.inv().neg()
 }
+
+/** Los valores de las tres reglas generales, en orden, sin los que no aplican. */
+export function valoresGenerales(correcta: Fraction): Fraction[] {
+  return [signoCambiado(correcta), volteada(correcta), volteadaConSigno(correcta)].filter((v): v is Fraction => v !== null)
+}
