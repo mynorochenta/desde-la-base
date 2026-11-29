@@ -182,7 +182,7 @@ function Resuelto({ despacho, problema }: { despacho: Extract<ReturnType<typeof 
           {pasos.length > 0 ? (
             <>
               <VisorPasos pasos={pasos} problema={problema} indice={indice} alCambiar={setIndice} />
-              <ListaPasos pasos={pasos} alElegir={setIndice} />
+              <ListaPasos pasos={pasos} actual={indice} alElegir={setIndice} />
             </>
           ) : (
             <p>Ya está en su forma más simple: no hay nada que calcular.</p>

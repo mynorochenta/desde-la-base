@@ -222,6 +222,15 @@ Los pasos de Resolver tienen controles debajo de la expresión (`VisorPasos.tsx`
 - **Repetir** vuelve a empezar el paso actual, sin pausa. Cambiar de paso también quita la pausa.
 - Con **movimiento reducido** no se muestran estos controles: el paso aparece ya terminado.
 
+### Lista numerada de pasos (hecho)
+
+La lista "Resumen de los pasos" (columna derecha en computadora; antes se llamaba "Todos los pasos" y el autor eligió el título nuevo porque se entendía mal) y "Ver todos los pasos juntos" (teléfono y tablet) salen del mismo componente, `MapaPasos` en `VisorPasos.tsx`, así que se ven igual en todos los motores y con cualquier cantidad de pasos.
+
+- Cada paso dice su número escrito: **"Paso 1 · Quita los paréntesis"**, con la expresión que queda debajo. El número es el mismo de "Paso X de Y".
+- Es un `<ol role="list">` sin viñetas: el número va en el texto del botón para que se vea grande y el lector de pantalla lo lea con el título. `role="list"` es porque VoiceOver deja de anunciar la lista cuando se quitan las viñetas con CSS.
+- El paso actual lleva resaltador, letra gruesa, `aria-current="step"` y una raya de tinta a la izquierda (para quien no distingue el amarillo). En el teléfono también se marca.
+- Solo presentación: los motores no cambian. Pruebas en `src/resolver/VisorPasos.test.ts`.
+
 ## Diseño
 
 La dirección visual es **"A · Cuaderno"**:
