@@ -194,12 +194,20 @@ export function VisorPasos({
   )
 }
 
-function MapaPasos({ pasos, actual, alElegir }: { pasos: Paso[]; actual?: number; alElegir: (i: number) => void }) {
+/**
+ * La lista de todos los pasos, numerada igual que "Paso X de Y". El número
+ * se escribe en el texto del botón, así se ve grande y el lector de pantalla
+ * lo lee junto con el título. `role="list"` conserva la lista para VoiceOver,
+ * que la ignora cuando se quitan las viñetas con CSS.
+ */
+export function MapaPasos({ pasos, actual, alElegir }: { pasos: Paso[]; actual?: number; alElegir: (i: number) => void }) {
   return (
-    <ol className="pasos-lista-ol">
+    <ol className="pasos-lista-ol" role="list">
       {pasos.map((p, i) => (
         <li key={i} className={i === actual ? 'pasos-lista-actual' : undefined}>
           <button type="button" className="pasos-lista-titulo" aria-current={i === actual ? 'step' : undefined} onClick={() => alElegir(i)}>
+            <span className="pasos-lista-numero">Paso {i + 1}</span>
+            <span aria-hidden="true"> · </span>
             {p.titulo}
           </button>
           <ExpresionAnimada frame={{ expr: p.frames[p.frames.length - 1].expr }} />
@@ -210,11 +218,11 @@ function MapaPasos({ pasos, actual, alElegir }: { pasos: Paso[]; actual?: number
 }
 
 /** Todos los pasos de una vez, para repasar o para quien prefiere leer (en el teléfono). */
-export function ListaPasos({ pasos, alElegir }: { pasos: Paso[]; alElegir: (i: number) => void }) {
+export function ListaPasos({ pasos, actual, alElegir }: { pasos: Paso[]; actual?: number; alElegir: (i: number) => void }) {
   return (
     <details className="pasos-lista">
       <summary>Ver todos los pasos juntos</summary>
-      <MapaPasos pasos={pasos} alElegir={alElegir} />
+      <MapaPasos pasos={pasos} actual={actual} alElegir={alElegir} />
     </details>
   )
 }

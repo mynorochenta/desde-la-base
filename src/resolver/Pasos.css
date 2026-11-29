@@ -198,24 +198,36 @@
   align-items: center;
 }
 
+/* El número va escrito en cada paso ("Paso 1 · …"), así que sin viñetas. */
 .pasos-lista-ol {
+  list-style: none;
   margin: 0.5rem 0 0;
-  padding-left: 1.5rem;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
+  gap: 0.75rem;
 }
 
 .pasos-lista-titulo {
   background: none;
   border: none;
-  padding: 0.2rem 0;
+  padding: 0.2rem 0.35rem;
+  margin-left: -0.35rem;
+  min-height: 2.75rem;
   font: inherit;
+  font-size: 1.125rem;
+  line-height: 1.35;
   color: var(--tinta);
   text-align: left;
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.pasos-lista-numero {
+  font-weight: 700;
+  color: var(--texto);
 }
 
 .revisar-acciones {
@@ -231,6 +243,14 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 0.15rem;
+  min-width: 0;
+  padding-left: 0.6rem;
+  border-left: 4px solid transparent;
+}
+
+/* El paso actual: resaltador y una raya de tinta, para quien no distingue el amarillo. */
+.pasos-lista-ol .pasos-lista-actual {
+  border-left-color: var(--tinta);
 }
 
 .pasos-lista-actual .pasos-lista-titulo {
