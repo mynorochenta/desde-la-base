@@ -41,12 +41,14 @@ export type Lectura = { ok: true; ast: Nodo; avisos: Aviso[] } | { ok: false; er
 
 // ── Tokens ───────────────────────────────────────────────────────────────
 
-type Tok =
+export type Tok =
   | { t: 'num'; v: number; i: number; f: number }
   | { t: 'var'; v: string; i: number; f: number }
   | { t: '+' | '-' | '/' | '÷' | '^' | '=' | '(' | ')' | '{' | '}'; i: number; f: number }
   | { t: '*'; forma: 'punto' | 'cruz'; i: number; f: number }
   | { t: 'frac' | 'mixto'; i: number; f: number }
+  /** Solo en el modo de respuestas: un decimal como 0.25, con sus dígitos tal cual. */
+  | { t: 'dec'; entero: string; decimales: string; i: number; f: number }
 
 class Fallo extends Error {
   readonly error: ErrorLectura
@@ -90,7 +92,15 @@ export function normalizarProblema(texto: string): string {
     .trim()
 }
 
-function tokenizar(s: string): Tok[] {
+export type OpcionesTokens = {
+  /**
+   * Lee decimales como 0.25 en vez de rechazarlos. Solo lo usa el lector de
+   * respuestas (respuesta.ts); al leer un problema siempre está apagado.
+   */
+  decimales?: boolean
+}
+
+export function tokenizar(s: string, opciones: OpcionesTokens = {}): Tok[] {
   const toks: Tok[] = []
   let i = 0
   const empuja = (t: Tok) => toks.push(t)
@@ -104,6 +114,13 @@ function tokenizar(s: string): Tok[] {
       let f = i
       while (f < s.length && /[0-9]/.test(s[f])) f++
       if ((s[f] === '.' || s[f] === ',') && /[0-9]/.test(s[f + 1] ?? '')) {
+        if (opciones.decimales) {
+          let g = f + 1
+          while (g < s.length && /[0-9]/.test(s[g])) g++
+          empuja({ t: 'dec', entero: s.slice(i, f), decimales: s.slice(f + 1, g), i, f: g })
+          i = g
+          continue
+        }
         falla('decimal', 'Todavía no resuelvo problemas con decimales. Si puedes, escríbelo con fracciones: 0.5 es 1/2.')
       }
       const texto = s.slice(i, f)
@@ -161,6 +178,13 @@ function tokenizar(s: string): Tok[] {
     } else if (Object.hasOwn(simple, c)) {
       empuja({ t: simple[c], i, f: i + 1 } as Tok)
     } else if ((c === '.' || c === ',') && /[0-9]/.test(s[i + 1] ?? '')) {
+      if (opciones.decimales) {
+        let g = i + 1
+        while (g < s.length && /[0-9]/.test(s[g])) g++
+        empuja({ t: 'dec', entero: '', decimales: s.slice(i + 1, g), i, f: g })
+        i = g
+        continue
+      }
       falla('decimal', 'Todavía no resuelvo problemas con decimales. Si puedes, escríbelo con fracciones: 0.5 es 1/2.')
     } else {
       falla('simbolo', `No reconozco el símbolo «${c}».`)
@@ -443,6 +467,15 @@ function exponenteTexto(e: Nodo): string {
 
 function quitaPar(n: Nodo): Nodo {
   return n.tipo === 'par' ? n.arg : n
+}
+
+/**
+ * Lee una lista de tokens ya hecha con el mismo parser. La usa el lector de
+ * respuestas después de revisar que los tokens tienen la forma de un número.
+ * Lanza un error si no se puede leer.
+ */
+export function leerTokens(toks: Tok[], fuente: string): Nodo {
+  return new Lector(toks, fuente).problema()
 }
 
 /** Punto de entrada: nunca lanza; devuelve el AST o un error para mostrar como texto. */
