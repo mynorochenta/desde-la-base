@@ -93,6 +93,89 @@
   color: var(--texto-suave);
 }
 
+/* Controles de la animación: pausar, repetir y velocidad. */
+.pasos-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+}
+
+.pasos-control-botones {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.pasos-control-boton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.75rem;
+  padding: 0 0.85rem;
+  border: 1.5px solid var(--tinta);
+  border-radius: 0.5rem 0.8rem 0.6rem 0.7rem;
+  background: #fff;
+  color: var(--tinta);
+  font-family: var(--letra);
+  font-size: var(--t0);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pasos-control-boton span {
+  font-size: 0.85em;
+  letter-spacing: -0.1em;
+}
+
+.pasos-control-boton:hover {
+  background: var(--resaltador);
+}
+
+.pasos-velocidad {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.6rem;
+}
+
+.pasos-velocidad-titulo {
+  font-family: var(--mano);
+  color: var(--texto-suave);
+}
+
+.pasos-segmento {
+  display: inline-flex;
+  border: 1.5px solid var(--tinta);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.pasos-segmento button {
+  min-height: 2.75rem;
+  padding: 0 0.6rem;
+  border: none;
+  background: #fff;
+  color: var(--tinta);
+  font-family: var(--letra);
+  font-size: var(--t-1);
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.pasos-segmento button + button {
+  border-left: 1.5px solid var(--tinta);
+}
+
+.pasos-segmento button[aria-pressed='true'] {
+  background: var(--resaltador);
+  color: var(--texto);
+}
+
+.pasos-segmento button:focus-visible {
+  outline-offset: -4px;
+}
+
 .pasos-botones {
   display: flex;
   flex-wrap: wrap;
