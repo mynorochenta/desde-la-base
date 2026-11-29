@@ -1,13 +1,15 @@
-import { Fraction } from '../../engine/fraction'
+import type { Fraction } from '../../engine/fraction'
 import type { Nodo } from '../../expr/ast'
+import * as E from '../../errores/ecuacion'
 import { analizar, forma } from './lineal'
 import type { ReglaEcuacion } from './pasos'
 
 /**
- * Errores típicos al resolver una ecuación. Cada uno es una forma
- * equivocada de resolver: se calcula a qué resultado lleva, y si coincide
- * con lo que escribió el estudiante, se le explica ese error.
+ * Textos de los errores típicos al resolver una ecuación en Resolver, y el
+ * orden en que se prueban. El cálculo de cada error está en el catálogo
+ * (src/errores/ecuacion.ts).
  */
+
 export type ErrorEcuacion =
   | 'signo-x'
   | 'signo-numero'
@@ -58,19 +60,17 @@ export const ERRORES: Record<ErrorEcuacion, { mensaje: string; regla: ReglaEcuac
   },
 }
 
-/** Lo que da la ecuación ax + b = cx + d, o null si no tiene una sola solución. */
-const despejar = (a: Fraction, b: Fraction, c: Fraction, d: Fraction) => {
-  const A = a.sub(c)
-  return A.isZero() ? null : d.sub(b).div(A)
-}
-
-/** A qué valor lleva cada error en esta ecuación. Solo los que aplican y dan algo distinto. */
+/**
+ * A qué valor lleva cada error en esta ecuación. Solo los que aplican y dan
+ * algo distinto, sin repetir valores: si dos dan lo mismo, gana el primero.
+ */
 export function erroresPosibles(ast: Nodo): { id: ErrorEcuacion; valor: Fraction }[] {
   const an = analizar(ast)
   if (!an.ok) return []
-  const { a, b } = forma(an.izq)
-  const { a: c, b: d } = forma(an.der)
-  const correcto = despejar(a, b, c, d)
+  const fi = forma(an.izq)
+  const fd = forma(an.der)
+  const f: E.FormaLineal = { a: fi.a, b: fi.b, c: fd.a, d: fd.b }
+  const correcto = E.despejar(f)
   const r: { id: ErrorEcuacion; valor: Fraction }[] = []
   const agregar = (id: ErrorEcuacion, v: Fraction | null) => {
     if (!v) return
@@ -78,38 +78,15 @@ export function erroresPosibles(ast: Nodo): { id: ErrorEcuacion; valor: Fraction
     if (r.some((e) => e.valor.equals(v))) return
     r.push({ id, valor: v })
   }
-  const uno = Fraction.uno
-  const A = a.sub(c)
-  const D = d.sub(b)
-
   // Quitar paréntesis mal: se resuelve bien todo lo demás.
-  for (const [id, error] of [
-    ['distribuir', 'distribuir-uno'],
-    ['menos-parentesis', 'menos-uno'],
-  ] as const) {
-    const mal = analizar(ast, error)
-    if (!mal.ok) continue
-    const fi = forma(mal.izq)
-    const fd = forma(mal.der)
-    agregar(id, despejar(fi.a, fi.b, fd.a, fd.b))
-  }
-
+  agregar('distribuir', E.parentesisMal(ast, 'distribuir-uno'))
+  agregar('menos-parentesis', E.parentesisMal(ast, 'menos-uno'))
   // Pasar al otro lado sin cambiar el signo.
-  if (!c.isZero() && !a.isZero()) {
-    const s = a.add(c)
-    agregar('signo-x', s.isZero() ? null : D.div(s))
-  }
-  if (!b.isZero() && !A.isZero()) agregar('signo-numero', d.add(b).div(A))
-
-  if (!A.isZero() && !A.equals(uno)) {
-    // Ax + b = d → x + b = d/A
-    if (!b.isZero()) agregar('dividir-un-termino', d.div(A).sub(b))
-    if (!b.isZero()) agregar('dividir-un-termino', d.sub(b.div(A)))
-    // Ax = D → x = D − A
-    if (!A.equals(uno.neg())) agregar('restar-coeficiente', D.sub(A))
-    // Ax = D → x = A/D
-    if (!D.isZero() && !A.equals(uno.neg())) agregar('dividir-al-reves', A.div(D))
-    if (A.num < 0 && !D.isZero()) agregar('signo-division', D.div(A).neg())
-  }
+  agregar('signo-x', E.signoX(f))
+  agregar('signo-numero', E.signoNumero(f))
+  for (const v of E.dividirUnTermino(f)) agregar('dividir-un-termino', v)
+  agregar('restar-coeficiente', E.restarCoeficiente(f))
+  agregar('dividir-al-reves', E.dividirAlReves(f))
+  agregar('signo-division', E.signoDivision(f))
   return r
 }

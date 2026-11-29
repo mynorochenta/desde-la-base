@@ -8,7 +8,7 @@ import { evaluar } from '../../expr/evaluar'
 import { leerProblema } from '../../expr/parse'
 import { textoDe } from '../../expr/tokens'
 import { despachar } from '../registro'
-import { evaluarCon } from './errores'
+import { evaluarConError as evaluarCon } from '../../errores/evaluar-con-error'
 import { comprobarAritmetica, detectarAritmetica, ejercicioDe, motor } from './motor'
 import { Ids, nodoDe } from './numeros'
 

@@ -6,7 +6,7 @@ import { recorrer, variables, type Nodo } from '../../expr/ast'
 import { evaluar } from '../../expr/evaluar'
 import { latexDe } from '../../expr/tokens'
 import type { Motor, Revision, Solucion } from '../tipos'
-import { ERRORES, erroresPosibles } from './errores'
+import { ERRORES, erroresPosibles } from './mensajes'
 import { resolverAritmetica, type SolucionAritmetica } from './pasos'
 import { parecidoAritmetica } from './parecido'
 

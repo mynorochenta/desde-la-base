@@ -1,3 +1,4 @@
+import { signoCambiado, volteada, volteadaConSigno } from '../errores/generales'
 import { leerRespuesta } from '../expr/respuesta'
 import type { Ejercicio } from './types'
 
@@ -37,18 +38,18 @@ export function verificar(ej: Ejercicio, entrada: string): Resultado {
   const propio = ej.errores.find((e) => e.valor.equals(v))
   if (propio) return { estado: 'incorrecto', mensaje: propio.mensaje, errorId: propio.id }
 
-  // 2. Reglas generales
-  if (!r.isZero() && v.equals(r.neg())) {
+  // 2. Reglas generales (el cálculo está en errores/generales.ts)
+  if (signoCambiado(r)?.equals(v)) {
     return { estado: 'incorrecto', mensaje: 'El número está bien, pero revisa el signo.', errorId: 'signo' }
   }
-  if (!r.isZero() && !r.isInteger() && v.equals(r.inv())) {
+  if (volteada(r)?.equals(v)) {
     return {
       estado: 'incorrecto',
       mensaje: 'Parece que volteaste la fracción: el de arriba va abajo y el de abajo va arriba.',
       errorId: 'volteada',
     }
   }
-  if (!r.isZero() && !r.isInteger() && v.equals(r.inv().neg())) {
+  if (volteadaConSigno(r)?.equals(v)) {
     return { estado: 'incorrecto', mensaje: 'La fracción quedó volteada y con el signo cambiado.', errorId: 'volteada-signo' }
   }
 

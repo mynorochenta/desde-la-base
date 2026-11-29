@@ -1,5 +1,15 @@
 import { f } from '../../engine/fraction'
 import type { Plantillas } from './tipos'
+import {
+  dividirExponentes,
+  exponenteCeroDejaLaBase,
+  menosPotencia,
+  multiplicarExponentes,
+  potenciaCero,
+  potenciaPorBase,
+  sumarExponentes,
+} from '../../errores/aritmetica'
+import { signoCambiado } from '../../errores/generales'
 
 const SOLO_EXPONENTE = 'Escribe solo el exponente que va en el cuadrito.'
 
@@ -16,7 +26,7 @@ export const potencias: Plantillas = {
       errores: [
         {
           id: 'base-por-exponente',
-          valor: f(a * n),
+          valor: potenciaPorBase(f(a), n),
           mensaje: `${a}^${n} no es ${a} × ${n}. Es ${Array(n).fill(a).join(' × ')}.`,
         },
       ],
@@ -37,13 +47,13 @@ export const potencias: Plantillas = {
       errores: [
         {
           id: 'signo-potencia',
-          valor: f(-resp),
+          valor: signoCambiado(f(resp)),
           mensaje:
             n % 2 === 0
               ? 'El signo está dentro del paréntesis, así que también se eleva: negativo por negativo da positivo.'
               : 'Un número negativo elevado a un exponente impar sigue siendo negativo.',
         },
-        { id: 'base-por-exponente', valor: f(-a * n), mensaje: `(−${a})^${n} no es (−${a}) × ${n}: es multiplicarlo por sí mismo ${n} veces.` },
+        { id: 'base-por-exponente', valor: potenciaPorBase(f(-a), n), mensaje: `(−${a})^${n} no es (−${a}) × ${n}: es multiplicarlo por sí mismo ${n} veces.` },
       ],
       datos: { a, n },
     }
@@ -60,7 +70,7 @@ export const potencias: Plantillas = {
       errores: [
         {
           id: 'menos-fuera',
-          valor: f(a * a),
+          valor: menosPotencia(f(a), 2),
           mensaje: `Sin paréntesis, el exponente solo eleva al ${a}; el signo menos se queda afuera. Es −(${a}·${a}).`,
         },
       ],
@@ -81,7 +91,7 @@ export const potencias: Plantillas = {
       errores: [
         {
           id: 'multiplico-exponentes',
-          valor: f(m * n),
+          valor: multiplicarExponentes(m, n),
           mensaje: `Al multiplicar con la misma base, los exponentes se suman: hay ${m} veces ${b} y luego ${n} veces ${b} más.`,
         },
       ],
@@ -102,7 +112,7 @@ export const potencias: Plantillas = {
       errores: [
         {
           id: 'sumo-exponentes',
-          valor: f(m + n),
+          valor: sumarExponentes(m, n),
           mensaje: `Aquí los exponentes se multiplican: es ${b}^${m} repetido ${n} veces.`,
         },
       ],
@@ -123,10 +133,10 @@ export const potencias: Plantillas = {
       errores: [
         {
           id: 'divido-exponentes',
-          valor: m % n === 0 ? f(m / n) : null,
+          valor: dividirExponentes(m, n),
           mensaje: 'Al dividir con la misma base, los exponentes se restan, no se dividen.',
         },
-        { id: 'sumo-exponentes', valor: f(m + n), mensaje: 'Al dividir con la misma base, los exponentes se restan.' },
+        { id: 'sumo-exponentes', valor: sumarExponentes(m, n), mensaje: 'Al dividir con la misma base, los exponentes se restan.' },
       ],
       datos: { b, m, n },
     }
@@ -141,8 +151,8 @@ export const potencias: Plantillas = {
       respuesta: f(1),
       pista: 'Todo número distinto de cero elevado a la 0 da 1.',
       errores: [
-        { id: 'cero', valor: f(0), mensaje: 'Elevar a la 0 no da 0: todo número distinto de cero elevado a la 0 da 1.' },
-        { id: 'base', valor: f(a), mensaje: 'Elevar a la 0 no deja el número igual: el resultado siempre es 1.' },
+        { id: 'cero', valor: potenciaCero(f(a), 0), mensaje: 'Elevar a la 0 no da 0: todo número distinto de cero elevado a la 0 da 1.' },
+        { id: 'base', valor: exponenteCeroDejaLaBase(a), mensaje: 'Elevar a la 0 no deja el número igual: el resultado siempre es 1.' },
       ],
       datos: { a },
     }

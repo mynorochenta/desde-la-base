@@ -1,14 +1,4 @@
-import type { Fraction } from './fraction'
 import type { Borrador, ErrorComun, Ejercicio } from './types'
-
-/** Calcula el valor de un error solo si tiene sentido (por ejemplo, sin dividir entre cero). */
-export function intentar(calc: () => Fraction): Fraction | null {
-  try {
-    return calc()
-  } catch {
-    return null
-  }
-}
 
 /**
  * Convierte un borrador en ejercicio: quita errores que no aplican, que

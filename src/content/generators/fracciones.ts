@@ -1,8 +1,17 @@
 import { f, mcd } from '../../engine/fraction'
-import { intentar as si } from '../../engine/ejercicio'
 import { crudo, fr, frPar } from '../../engine/latex'
 import type { Rng } from '../../engine/rng'
 import type { Plantillas } from './tipos'
+import {
+  denominadorComunAlMultiplicar,
+  divisionSinVoltear,
+  enteroPorLosDos,
+  enteroSoloArriba,
+  multiplicarEnCruz,
+  soloDenominador,
+  sumaDirectaComoSeEscribe,
+  voltearLaPrimera,
+} from '../../errores/aritmetica'
 
 /** Fracción propia ya simplificada, como 3/4. */
 function fraccionSimple(r: Rng, denMax = 9): { n: number; d: number } {
@@ -50,7 +59,7 @@ export const fraccionesSuma: Plantillas = {
       errores: [
         {
           id: 'opero-denominadores',
-          valor: resta ? null : f(a + c, 2 * d),
+          valor: sumaDirectaComoSeEscribe(a, d, c, d, resta ? 'resta' : 'suma'),
           mensaje: 'Cuando el número de abajo es el mismo, no se suma: se queda igual. Solo sumas los de arriba.',
         },
       ],
@@ -76,12 +85,12 @@ export const fraccionesSuma: Plantillas = {
       errores: [
         {
           id: 'suma-denominadores',
-          valor: si(() => (resta ? f(x.n - y.n, x.d - y.d) : f(x.n + y.n, x.d + y.d))),
+          valor: sumaDirectaComoSeEscribe(x.n, x.d, y.n, y.d, resta ? 'resta' : 'suma'),
           mensaje: `Los de abajo no se ${resta ? 'restan' : 'suman'}. Primero busca un denominador común: ${x.d} y ${y.d} caben los dos en ${x.d * y.d}.`,
         },
         {
           id: 'solo-denominador',
-          valor: si(() => f(resta ? x.n - y.n : x.n + y.n, x.d * y.d)),
+          valor: soloDenominador(x.n, x.d, y.n, y.d, resta ? 'resta' : 'suma'),
           mensaje: 'Cambiaste el de abajo, pero falta ajustar los de arriba: cada numerador se multiplica por el denominador de la otra fracción.',
         },
       ],
@@ -102,7 +111,7 @@ export const fraccionesSuma: Plantillas = {
       errores: [
         {
           id: 'entero-arriba',
-          valor: f(n + a, b),
+          valor: enteroSoloArriba(f(n), f(a, b), 'suma'),
           mensaje: `El ${n} es un entero, no ${n} pedazos. Conviértelo primero: ${n} = ${n * b}/${b}.`,
         },
       ],
@@ -128,12 +137,12 @@ export const fraccionesMultiplicacion: Plantillas = {
       errores: [
         {
           id: 'cruzado',
-          valor: A.div(B),
+          valor: multiplicarEnCruz(A, B),
           mensaje: 'Multiplicaste en cruz; eso se hace para dividir. Para multiplicar: arriba por arriba y abajo por abajo.',
         },
         {
           id: 'denominador-comun',
-          valor: si(() => f(s * x.n * y.n, x.d)),
+          valor: denominadorComunAlMultiplicar(A, B),
           mensaje: 'Para multiplicar no hace falta denominador común: los de abajo también se multiplican.',
         },
       ],
@@ -157,12 +166,12 @@ export const fraccionesMultiplicacion: Plantillas = {
       errores: [
         {
           id: 'no-volteo',
-          valor: A.mul(B),
+          valor: divisionSinVoltear(A, B),
           mensaje: 'Multiplicaste directo. Para dividir hay que voltear la segunda fracción y después multiplicar.',
         },
         {
           id: 'volteo-primera',
-          valor: A.inv().mul(B),
+          valor: voltearLaPrimera(A, B),
           mensaje: 'Volteaste la fracción equivocada: se voltea la segunda, la que está dividiendo.',
         },
       ],
@@ -183,7 +192,7 @@ export const fraccionesMultiplicacion: Plantillas = {
       errores: [
         {
           id: 'multiplico-ambos',
-          valor: f(n * a, n * b),
+          valor: enteroPorLosDos(n, a, b),
           mensaje: `El ${n} solo multiplica al de arriba, porque ${n} = ${n}/1.`,
         },
       ],
