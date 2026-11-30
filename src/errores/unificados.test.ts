@@ -86,9 +86,37 @@ describe('sumar arriba con arriba y abajo con abajo', () => {
     expect(ej.errores.map((e) => e.valor.toString())).toEqual(['3/14'])
   })
 
-  it('el texto de Aprender dice lo que se hizo abajo y arriba', () => {
-    const ej = aprender(MISMO, [7, 5, 2, 1])
-    expect(verificar(ej, '3/14').mensaje).toBe('Cuando el número de abajo es el mismo, no se suma: se queda igual. Solo restas los de arriba.')
+  describe('en una resta, el texto dice lo que hizo el estudiante', () => {
+    const FIN_RESOLVER = 'Para sumar o restar fracciones, primero necesitan el mismo denominador; después se restan solo los de arriba.'
+    it.each([
+      ['3/8 - 1/3', '2/5', `Parece que restaste arriba con arriba y abajo con abajo. ${FIN_RESOLVER}`],
+      ['3/8 - 1/3', '2/11', `Parece que restaste arriba pero sumaste abajo. ${FIN_RESOLVER}`],
+      ['5/7 - 2/7', '3/14', `Parece que restaste arriba pero sumaste abajo. ${FIN_RESOLVER}`],
+      ['1 + (5/6 - 1/2)', '2', `Parece que restaste arriba con arriba y abajo con abajo. ${FIN_RESOLVER}`],
+      ['1 + (5/6 - 1/2)', '3/2', `Parece que restaste arriba pero sumaste abajo. ${FIN_RESOLVER}`],
+    ])('Resolver: %s con respuesta %s', (s, respuesta, mensaje) => {
+      expect(resolver(s, respuesta)).toMatchObject({ estado: 'incorrecto', errorId: 'suma-directa-fracciones', mensaje })
+    })
+
+    it.each([
+      [DISTINTO, [8, 3, 3, 1, 1], '2/5', 'Parece que restaste arriba con arriba y abajo con abajo. Los de abajo no se restan. Primero busca un denominador común: 8 y 3 caben los dos en 24.'],
+      [DISTINTO, [8, 3, 3, 1, 1], '2/11', 'Parece que restaste arriba pero sumaste abajo. Los de abajo no se suman. Primero busca un denominador común: 8 y 3 caben los dos en 24.'],
+      [MISMO, [7, 5, 2, 1], '3/14', 'Parece que restaste arriba pero sumaste abajo. Cuando el número de abajo es el mismo, no se suma: se queda igual. Solo restas los de arriba.'],
+    ])('Aprender: respuesta %#', (plantilla, valores, respuesta, mensaje) => {
+      expect(verificar(aprender(plantilla, valores), respuesta)).toMatchObject({ estado: 'incorrecto', mensaje })
+    })
+
+    it('en una suma el texto no cambia', () => {
+      expect(resolver('2/4 + 1/4', '3/8').mensaje).toBe(
+        'Parece que sumaste arriba con arriba y abajo con abajo. Para sumar o restar fracciones, primero necesitan el mismo denominador; después se suman solo los de arriba.',
+      )
+      expect(verificar(aprender(MISMO, [4, 2, 1, 0]), '3/8').mensaje).toBe(
+        'Cuando el número de abajo es el mismo, no se suma: se queda igual. Solo sumas los de arriba.',
+      )
+      expect(verificar(aprender(DISTINTO, [2, 1, 3, 1, 0]), '2/5').mensaje).toBe(
+        'Los de abajo no se suman. Primero busca un denominador común: 2 y 3 caben los dos en 6.',
+      )
+    })
   })
 
   it('solo las formas creíbles: en una sola operación, con fracciones escritas, sin 0 y con el de abajo positivo', () => {

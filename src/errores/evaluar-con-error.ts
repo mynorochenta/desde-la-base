@@ -45,7 +45,15 @@ export type Variante =
 /** Con qué números se equivocó el signo: lo usa el texto de la regla del signo. */
 export type DetalleSigno = { negativos: 0 | 1 | 2; op: 'producto' | 'division' }
 
-export type ConError = { valor: Fraction; signo?: DetalleSigno }
+/**
+ * Sumar arriba y abajo cometido solo en restas: qué se hizo abajo (restar,
+ * como arriba, o sumar). Lo usa el texto: "restaste arriba con arriba y abajo
+ * con abajo" o "restaste arriba pero sumaste abajo". Si el error también se
+ * cometió en una suma, no va.
+ */
+export type DetalleResta = { abajo: 'resta' | 'suma' }
+
+export type ConError = { valor: Fraction; signo?: DetalleSigno; resta?: DetalleResta }
 
 /**
  * Las formas de cometer el error en este problema, en el orden en que se
@@ -141,6 +149,14 @@ export function evaluarConError(n: Nodo, error: ErrorAritmetica): Fraction | nul
 export function evaluarVariante(n: Nodo, error: ErrorAritmetica, variante: Variante): ConError | null {
   let aplico = false
   let signo: DetalleSigno | undefined
+  // En qué operaciones se cometió el error de sumar arriba y abajo.
+  let enSuma = false
+  let enResta = false
+  const directa = (tipo: 'suma' | 'resta', v: Fraction | null) => {
+    if (v && tipo === 'suma') enSuma = true
+    if (v && tipo === 'resta') enResta = true
+    return v
+  }
   let productos = 0
   let sumas = 0
   const marca = () => {
@@ -185,12 +201,12 @@ export function evaluarVariante(n: Nodo, error: ErrorAritmetica, variante: Varia
       const i = sumas++
       const v =
         i === variante.indice && esFraccionEscrita(m.izq) && esFraccionEscrita(m.der)
-          ? A.sumaDirectaCreible(escritaDe(m.izq, a), escritaDe(m.der, b), m.tipo, variante.forma)
+          ? directa(m.tipo, A.sumaDirectaCreible(escritaDe(m.izq, a), escritaDe(m.der, b), m.tipo, variante.forma))
           : null
       return o(v, marca) ?? A.operar(m.tipo, a, b)
     }
     if (variante.tipo === 'suma-directa' && (m.tipo === 'suma' || m.tipo === 'resta')) {
-      return o(A.sumaDirecta(escritaDe(m.izq, a), escritaDe(m.der, b), m.tipo, variante.forma), marca) ?? A.operar(m.tipo, a, b)
+      return o(directa(m.tipo, A.sumaDirecta(escritaDe(m.izq, a), escritaDe(m.der, b), m.tipo, variante.forma)), marca) ?? A.operar(m.tipo, a, b)
     }
     return binaria(m.tipo, a, b)
   }
@@ -261,7 +277,12 @@ export function evaluarVariante(n: Nodo, error: ErrorAritmetica, variante: Varia
   try {
     const valor = ev(n)
     if (!aplico) return null
-    return signo ? { valor, signo } : { valor }
+    const r: ConError = { valor }
+    if (signo) r.signo = signo
+    if (enResta && !enSuma && (variante.tipo === 'suma-directa' || variante.tipo === 'suma-directa-en')) {
+      r.resta = { abajo: variante.forma.abajo === 'misma' ? 'resta' : 'suma' }
+    }
+    return r
   } catch {
     return null
   }

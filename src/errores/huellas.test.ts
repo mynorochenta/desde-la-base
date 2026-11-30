@@ -16,14 +16,14 @@ import { deAprender, dePracticar, deResolver, huella } from './huellas.casos'
  */
 describe('los errores típicos detectan lo mismo que antes', () => {
   it('Aprender: listas de errores y respuestas revisadas', () => {
-    expect(huella(deAprender())).toBe('771504 0f7804176759df6f')
+    expect(huella(deAprender())).toBe('771504 380941693258f45b')
   }, 60_000)
 
   it('Resolver: "Revisar mi respuesta" en los dos motores', () => {
-    expect(huella(deResolver())).toBe('554496 3afad6043aea07a4')
+    expect(huella(deResolver())).toBe('554496 cf0fdd538355785d')
   }, 120_000)
 
   it('Resolver: "Practicar uno igual" en aritmética', () => {
-    expect(huella(dePracticar())).toBe('212880 a0628ba50010852d')
+    expect(huella(dePracticar())).toBe('212880 f015f79765581959')
   }, 60_000)
 })

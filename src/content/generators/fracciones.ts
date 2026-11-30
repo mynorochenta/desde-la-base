@@ -49,6 +49,10 @@ function sumaDirectaAprender(x: Escrita, y: Escrita, op: 'suma' | 'resta', corre
   return { antes, nuevas }
 }
 
+/** En una resta, lo que hizo el estudiante: es el mismo comienzo que usa Resolver. */
+const queHiciste = (abajo: 'suma' | 'resta') =>
+  abajo === 'resta' ? 'Parece que restaste arriba con arriba y abajo con abajo. ' : 'Parece que restaste arriba pero sumaste abajo. '
+
 export const fraccionesSimplificar: Plantillas = {
   simplificar(r) {
     const { n, d } = fraccionSimple(r)
@@ -88,7 +92,7 @@ export const fraccionesSuma: Plantillas = {
       errores: [...antes, ...nuevas].map((e) => ({
         id: 'opero-denominadores',
         valor: e.valor,
-        mensaje: `Cuando el número de abajo es el mismo, no se ${e.abajo === 'suma' ? 'suma' : 'resta'}: se queda igual. Solo ${resta ? 'restas' : 'sumas'} los de arriba.`,
+        mensaje: `${resta ? queHiciste(e.abajo) : ''}Cuando el número de abajo es el mismo, no se ${e.abajo === 'suma' ? 'suma' : 'resta'}: se queda igual. Solo ${resta ? 'restas' : 'sumas'} los de arriba.`,
       })),
       datos: { a, c, d, resta: resta ? 1 : 0 },
     }
@@ -108,7 +112,7 @@ export const fraccionesSuma: Plantillas = {
     const sumaDenominadores = (e: { valor: Fraction; abajo: 'suma' | 'resta' }) => ({
       id: 'suma-denominadores',
       valor: e.valor,
-      mensaje: `Los de abajo no se ${e.abajo === 'resta' ? 'restan' : 'suman'}. Primero busca un denominador común: ${x.d} y ${y.d} caben los dos en ${x.d * y.d}.`,
+      mensaje: `${resta ? queHiciste(e.abajo) : ''}Los de abajo no se ${e.abajo === 'resta' ? 'restan' : 'suman'}. Primero busca un denominador común: ${x.d} y ${y.d} caben los dos en ${x.d * y.d}.`,
     })
     return {
       tipo: 'distintoDenominador',

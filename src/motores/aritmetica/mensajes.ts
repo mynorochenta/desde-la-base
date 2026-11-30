@@ -1,7 +1,7 @@
 import type { Fraction } from '../../engine/fraction'
 import type { Nodo } from '../../expr/ast'
 import { reglaDelSigno } from '../../content/generators/signos'
-import { valoresConError, type DetalleSigno, type ErrorAritmetica } from '../../errores/evaluar-con-error'
+import { valoresConError, type ConError, type ErrorAritmetica } from '../../errores/evaluar-con-error'
 import { valoresGenerales, volteada, volteadaConSigno } from '../../errores/generales'
 import type { Regla } from './pasos'
 
@@ -14,11 +14,14 @@ import type { Regla } from './pasos'
 export type ReglaError = {
   id: ErrorAritmetica
   mensaje: string
-  /** Si el texto depende de los números del error (el de la regla del signo). */
-  mensajeCon?: (signo: DetalleSigno) => string
+  /** Si el texto depende de cómo se cometió el error (la regla del signo, o una resta). */
+  mensajeCon?: (e: ConError) => string
   /** En qué pasos de la solución se ve el camino correcto. */
   pasos: Regla[]
 }
+
+const SUMA_DIRECTA =
+  'Parece que sumaste arriba con arriba y abajo con abajo. Para sumar o restar fracciones, primero necesitan el mismo denominador; después se suman solo los de arriba.'
 
 export const ERRORES: ReglaError[] = [
   {
@@ -29,8 +32,12 @@ export const ERRORES: ReglaError[] = [
   },
   {
     id: 'suma-directa-fracciones',
-    mensaje:
-      'Parece que sumaste arriba con arriba y abajo con abajo. Para sumar o restar fracciones, primero necesitan el mismo denominador; después se suman solo los de arriba.',
+    mensaje: SUMA_DIRECTA,
+    // En una resta, el texto dice lo que se hizo abajo.
+    mensajeCon: (e) =>
+      !e.resta
+        ? SUMA_DIRECTA
+        : `${e.resta.abajo === 'resta' ? 'Parece que restaste arriba con arriba y abajo con abajo.' : 'Parece que restaste arriba pero sumaste abajo.'} Para sumar o restar fracciones, primero necesitan el mismo denominador; después se restan solo los de arriba.`,
     pasos: ['denominador-comun', 'suma-fracciones'],
   },
   {
@@ -48,7 +55,7 @@ export const ERRORES: ReglaError[] = [
     // El mismo texto de Aprender (content/generators/signos.ts).
     id: 'signo-producto',
     mensaje: `Revisa el signo. ${reglaDelSigno(2)}`,
-    mensajeCon: (s) => `Revisa el signo. ${reglaDelSigno(s.negativos, s.op)}`,
+    mensajeCon: (e) => `Revisa el signo. ${e.signo ? reglaDelSigno(e.signo.negativos, e.signo.op) : reglaDelSigno(2)}`,
     pasos: ['producto', 'producto-fracciones', 'division', 'division-fracciones'],
   },
   {
@@ -98,10 +105,11 @@ export function erroresPosibles(n: Nodo, correcto: Fraction): Array<ReglaError &
   for (const nuevas of [false, true]) {
     for (const e of ERRORES) {
       const respetar = !nuevas ? [] : e.id === 'signo-producto' ? volteadas : generales
-      for (const { valor, signo } of valoresConError(n, e.id, nuevas)) {
+      for (const c of valoresConError(n, e.id, nuevas)) {
+      const valor = c.valor
         if (valor.equals(correcto) || r.some((x) => x.valor.equals(valor))) continue
         if (respetar.some((g) => g?.equals(valor))) continue
-        r.push({ ...e, valor, mensaje: signo && e.mensajeCon ? e.mensajeCon(signo) : e.mensaje })
+        r.push({ ...e, valor, mensaje: e.mensajeCon ? e.mensajeCon(c) : e.mensaje })
       }
     }
   }
