@@ -9,6 +9,13 @@ const msgProducto = (negativos: number) =>
     ? 'Negativo por negativo da positivo.'
     : 'Cuando un número es negativo y el otro positivo, el resultado es negativo.'
 
+/**
+ * La regla del signo para el error de signo en un producto o un cociente.
+ * Es el texto de Aprender; Resolver usa el mismo (motores/aritmetica/mensajes.ts).
+ */
+export const reglaDelSigno = (negativos: number, op: 'producto' | 'division' = 'producto') =>
+  op === 'producto' ? msgProducto(negativos) : msgProducto(negativos).replace('por', 'entre')
+
 export const signos: Plantillas = {
   sumaDistinto(r) {
     const a = r.int(2, 15)
@@ -69,7 +76,7 @@ export const signos: Plantillas = {
       latex: `${par(x)} \\cdot ${par(y)}`,
       respuesta: f(x * y),
       pista: msgProducto(negativos),
-      errores: [{ id: 'signo-producto', valor: signoCambiado(f(x * y)), mensaje: `Revisa el signo. ${msgProducto(negativos)}` }],
+      errores: [{ id: 'signo-producto', valor: signoCambiado(f(x * y)), mensaje: `Revisa el signo. ${reglaDelSigno(negativos)}` }],
       datos: { x, y },
     }
   },
@@ -93,7 +100,7 @@ export const signos: Plantillas = {
         {
           id: 'signo-division',
           valor: signoCambiado(f(cociente)),
-          mensaje: `Revisa el signo. ${msgProducto(negativos).replace('por', 'entre')}`,
+          mensaje: `Revisa el signo. ${reglaDelSigno(negativos, 'division')}`,
         },
       ],
       datos: { dividendo, divisor },

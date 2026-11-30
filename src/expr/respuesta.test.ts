@@ -170,8 +170,11 @@ describe('leerRespuesta da lo mismo que el lector viejo', () => {
     expect(huella(leerRespuesta, alAzar())).toBe('200000 70e1ccb4696302a2')
   })
 
+  // Las entradas incluyen los errores de cada plantilla: al juntar las variantes
+  // de los errores típicos hay más valores de error y la huella cambió. El
+  // lector no cambió.
   it('respuestas correctas y equivocadas de cada generador de Aprender', () => {
-    expect(huella(leerRespuesta, deGeneradores())).toBe('394808 4e70a5a9708cdd99')
+    expect(huella(leerRespuesta, deGeneradores())).toBe('398103 c4a338ff3e099737')
   })
 
   it('respuestas de "Revisar mi respuesta" en Resolver', () => {

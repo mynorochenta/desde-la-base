@@ -1,4 +1,4 @@
-import { f, mcd } from '../../engine/fraction'
+import { f, mcd, type Fraction } from '../../engine/fraction'
 import { crudo, fr, frPar } from '../../engine/latex'
 import type { Rng } from '../../engine/rng'
 import type { Plantillas } from './tipos'
@@ -9,9 +9,16 @@ import {
   enteroSoloArriba,
   multiplicarEnCruz,
   soloDenominador,
-  sumaDirectaComoSeEscribe,
+  FORMA_ANTERIOR_APRENDER,
+  FORMAS_SUMA_DIRECTA,
+  sumaDirectaCreible,
+  negativos,
+  sumasDirectas,
+  type Escrita,
   voltearLaPrimera,
 } from '../../errores/aritmetica'
+import { signoCambiado, valoresGenerales } from '../../errores/generales'
+import { reglaDelSigno } from './signos'
 
 /** Fracción propia ya simplificada, como 3/4. */
 function fraccionSimple(r: Rng, denMax = 9): { n: number; d: number } {
@@ -21,6 +28,30 @@ function fraccionSimple(r: Rng, denMax = 9): { n: number; d: number } {
   return { n, d }
 }
 
+/**
+ * Sumar arriba con arriba y abajo con abajo, con los números como se
+ * escriben y simplificados, restando o sumando abajo (errores/aritmetica.ts).
+ * `antes` es la forma que Aprender ya detectaba. Las `nuevas` solo si son
+ * creíbles (sumaDirectaCreible), van al final de la lista y no toman el valor
+ * de una regla general de verificar (signo, volteada), para que ninguna
+ * respuesta que ya se reconocía cambie de error.
+ */
+function sumaDirectaAprender(x: Escrita, y: Escrita, op: 'suma' | 'resta', correcta: Fraction) {
+  const antes = sumasDirectas(x, y, op).filter((e) => e.forma === FORMA_ANTERIOR_APRENDER)
+  const nuevas: Array<{ valor: Fraction; abajo: 'suma' | 'resta' }> = []
+  const generales = valoresGenerales(correcta)
+  for (const forma of FORMAS_SUMA_DIRECTA) {
+    if (forma === FORMA_ANTERIOR_APRENDER) continue
+    const valor = sumaDirectaCreible(x, y, op, forma)
+    if (!valor || generales.some((g) => g.equals(valor)) || [...antes, ...nuevas].some((e) => e.valor.equals(valor))) continue
+    nuevas.push({ valor, abajo: forma.abajo === 'misma' ? op : 'suma' })
+  }
+  return { antes, nuevas }
+}
+
+/** En una resta, lo que hizo el estudiante: es el mismo comienzo que usa Resolver. */
+const queHiciste = (abajo: 'suma' | 'resta') =>
+  abajo === 'resta' ? 'Parece que restaste arriba con arriba y abajo con abajo. ' : 'Parece que restaste arriba pero sumaste abajo. '
 
 export const fraccionesSimplificar: Plantillas = {
   simplificar(r) {
@@ -49,6 +80,8 @@ export const fraccionesSuma: Plantillas = {
     const c = r.int(1, d - 1)
     const resta = r.bool(0.4)
     const resp = resta ? f(a - c, d) : f(a + c, d)
+    // Como se escriben y simplificados: 2/4 + 1/4 → 3/8 o 1/3.
+    const { antes, nuevas } = sumaDirectaAprender({ n: a, d }, { n: c, d }, resta ? 'resta' : 'suma', resp)
     return {
       tipo: 'mismoDenominador',
       enunciado: 'Resuelve y simplifica.',
@@ -56,13 +89,11 @@ export const fraccionesSuma: Plantillas = {
       respuesta: resp,
       pedirSimplificada: true,
       pista: 'Si el número de abajo es el mismo, se queda igual. Solo operas los de arriba.',
-      errores: [
-        {
-          id: 'opero-denominadores',
-          valor: sumaDirectaComoSeEscribe(a, d, c, d, resta ? 'resta' : 'suma'),
-          mensaje: 'Cuando el número de abajo es el mismo, no se suma: se queda igual. Solo sumas los de arriba.',
-        },
-      ],
+      errores: [...antes, ...nuevas].map((e) => ({
+        id: 'opero-denominadores',
+        valor: e.valor,
+        mensaje: `${resta ? queHiciste(e.abajo) : ''}Cuando el número de abajo es el mismo, no se ${e.abajo === 'suma' ? 'suma' : 'resta'}: se queda igual. Solo ${resta ? 'restas' : 'sumas'} los de arriba.`,
+      })),
       datos: { a, c, d, resta: resta ? 1 : 0 },
     }
   },
@@ -75,24 +106,29 @@ export const fraccionesSuma: Plantillas = {
     const A = f(x.n, x.d)
     const B = f(y.n, y.d)
     const op = resta ? '-' : '+'
+    const respuesta = resta ? A.sub(B) : A.add(B)
+    // Restando o sumando abajo: 3/8 − 1/3 → 2/5 o 2/11.
+    const directa = sumaDirectaAprender(x, y, resta ? 'resta' : 'suma', respuesta)
+    const sumaDenominadores = (e: { valor: Fraction; abajo: 'suma' | 'resta' }) => ({
+      id: 'suma-denominadores',
+      valor: e.valor,
+      mensaje: `${resta ? queHiciste(e.abajo) : ''}Los de abajo no se ${e.abajo === 'resta' ? 'restan' : 'suman'}. Primero busca un denominador común: ${x.d} y ${y.d} caben los dos en ${x.d * y.d}.`,
+    })
     return {
       tipo: 'distintoDenominador',
       enunciado: 'Resuelve y simplifica.',
       latex: `${fr(A)} ${op} ${fr(B)}`,
-      respuesta: resta ? A.sub(B) : A.add(B),
+      respuesta,
       pedirSimplificada: true,
       pista: `Primero pasa las dos fracciones al mismo denominador, por ejemplo ${x.d * y.d}.`,
       errores: [
-        {
-          id: 'suma-denominadores',
-          valor: sumaDirectaComoSeEscribe(x.n, x.d, y.n, y.d, resta ? 'resta' : 'suma'),
-          mensaje: `Los de abajo no se ${resta ? 'restan' : 'suman'}. Primero busca un denominador común: ${x.d} y ${y.d} caben los dos en ${x.d * y.d}.`,
-        },
+        ...directa.antes.map(sumaDenominadores),
         {
           id: 'solo-denominador',
           valor: soloDenominador(x.n, x.d, y.n, y.d, resta ? 'resta' : 'suma'),
           mensaje: 'Cambiaste el de abajo, pero falta ajustar los de arriba: cada numerador se multiplica por el denominador de la otra fracción.',
         },
+        ...directa.nuevas.map(sumaDenominadores),
       ],
       datos: { a: x.n, b: x.d, c: y.n, d: y.d, resta: resta ? 1 : 0 },
     }
@@ -144,6 +180,12 @@ export const fraccionesMultiplicacion: Plantillas = {
           id: 'denominador-comun',
           valor: denominadorComunAlMultiplicar(A, B),
           mensaje: 'Para multiplicar no hace falta denominador común: los de abajo también se multiplican.',
+        },
+        {
+          id: 'signo-producto',
+          // Solo con un negativo: con dos positivos queda la regla general de signo.
+          valor: negativos(A, B) === 0 ? null : signoCambiado(A.mul(B)),
+          mensaje: `Revisa el signo. ${reglaDelSigno(negativos(A, B))}`,
         },
       ],
       datos: { a: s * x.n, b: x.d, c: y.n, d: y.d },
