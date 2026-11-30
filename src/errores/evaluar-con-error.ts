@@ -26,15 +26,19 @@ export type ErrorAritmetica =
 /**
  * Algunos errores se pueden cometer de varias formas, y cada forma da su
  * propio valor:
- * - sumar arriba con arriba: las cuatro formas de FORMAS_SUMA_DIRECTA, cada
- *   una aplicada en todas las sumas y restas de fracciones del problema;
+ * - sumar arriba con arriba: primero, la forma que Resolver ya detectaba, en
+ *   todas las sumas y restas; después, cada una de las cuatro formas en una
+ *   sola suma o resta de dos fracciones escritas, si es creíble
+ *   (sumaDirectaCreible);
  * - signo del producto o del cociente: primero, el signo al revés en todos
  *   los productos y cocientes de dos negativos ("menos por menos da menos");
- *   después, el signo al revés en un solo producto o cociente, uno por uno.
+ *   después, el signo al revés en un solo producto o cociente con al menos
+ *   un número negativo, uno por uno.
  */
 export type Variante =
   | { tipo: 'unica' }
   | { tipo: 'suma-directa'; forma: A.FormaSumaDirecta }
+  | { tipo: 'suma-directa-en'; forma: A.FormaSumaDirecta; indice: number }
   | { tipo: 'signo-dos-negativos' }
   | { tipo: 'signo-en'; indice: number }
 
@@ -50,21 +54,28 @@ export type ConError = { valor: Fraction; signo?: DetalleSigno }
  */
 export function variantes(n: Nodo, error: ErrorAritmetica): Array<{ variante: Variante; nueva: boolean }> {
   if (error === 'suma-directa-fracciones') {
-    return A.FORMAS_SUMA_DIRECTA.map((forma) => ({ variante: { tipo: 'suma-directa', forma }, nueva: forma !== A.FORMA_ANTERIOR_RESOLVER }))
+    // La forma de antes, en todas las sumas y restas; después, cada forma en
+    // una sola suma o resta de dos fracciones escritas (ver sumaDirectaCreible).
+    const k = contar(n, (m) => m.tipo === 'suma' || m.tipo === 'resta')
+    const r: Array<{ variante: Variante; nueva: boolean }> = [{ variante: { tipo: 'suma-directa', forma: A.FORMA_ANTERIOR_RESOLVER }, nueva: false }]
+    for (const forma of A.FORMAS_SUMA_DIRECTA) {
+      for (let indice = 0; indice < k; indice++) r.push({ variante: { tipo: 'suma-directa-en', forma, indice }, nueva: true })
+    }
+    return r
   }
   if (error === 'signo-producto') {
-    let k = 0
-    const contar = (m: Nodo) => {
-      if (m.tipo === 'producto' || m.tipo === 'division') k++
-      for (const h of hijos(m)) contar(h)
-    }
-    contar(n)
+    const k = contar(n, (m) => m.tipo === 'producto' || m.tipo === 'division')
     // De afuera hacia adentro: si el signo de todo el resultado quedó al
     // revés, el texto habla de la última operación.
     const uno = Array.from({ length: k }, (_, i) => ({ variante: { tipo: 'signo-en' as const, indice: k - 1 - i }, nueva: true }))
     return [{ variante: { tipo: 'signo-dos-negativos' }, nueva: false }, ...uno]
   }
   return [{ variante: { tipo: 'unica' }, nueva: false }]
+}
+
+/** Cuántos nodos del árbol cumplen la condición. */
+function contar(n: Nodo, es: (m: Nodo) => boolean): number {
+  return (es(n) ? 1 : 0) + hijos(n).reduce((t, h) => t + contar(h, es), 0)
 }
 
 /**
@@ -84,6 +95,16 @@ export function valoresConError(n: Nodo, error: ErrorAritmetica, nuevas = false)
 class Corte extends Error {}
 
 /** Lo que escribió la persona, si es una fracción de números: 2/4, −2/4 o (−2)/4. */
+/** ¿Es una fracción de números escrita en el problema, como 2/4 o −3/5 (no el resultado de otra cuenta)? */
+function esFraccionEscrita(m: Nodo): boolean {
+  let x = m
+  while (x.tipo === 'par' || x.tipo === 'neg') x = x.arg
+  if (x.tipo !== 'frac') return false
+  let num = x.num
+  while (num.tipo === 'par' || num.tipo === 'neg') num = num.arg
+  return num.tipo === 'num' && x.den.tipo === 'num' && x.den.valor !== 0
+}
+
 function escritaDe(m: Nodo, valor: Fraction): A.Escrita {
   let x = m
   let signo = 1
@@ -121,6 +142,7 @@ export function evaluarVariante(n: Nodo, error: ErrorAritmetica, variante: Varia
   let aplico = false
   let signo: DetalleSigno | undefined
   let productos = 0
+  let sumas = 0
   const marca = () => {
     aplico = true
   }
@@ -158,6 +180,15 @@ export function evaluarVariante(n: Nodo, error: ErrorAritmetica, variante: Varia
     }
     const a = ev(m.izq)
     const b = ev(m.der)
+    if (variante.tipo === 'suma-directa-en' && (m.tipo === 'suma' || m.tipo === 'resta')) {
+      // El error en una sola operación: las demás se hacen bien.
+      const i = sumas++
+      const v =
+        i === variante.indice && esFraccionEscrita(m.izq) && esFraccionEscrita(m.der)
+          ? A.sumaDirectaCreible(escritaDe(m.izq, a), escritaDe(m.der, b), m.tipo, variante.forma)
+          : null
+      return o(v, marca) ?? A.operar(m.tipo, a, b)
+    }
     if (variante.tipo === 'suma-directa' && (m.tipo === 'suma' || m.tipo === 'resta')) {
       return o(A.sumaDirecta(escritaDe(m.izq, a), escritaDe(m.der, b), m.tipo, variante.forma), marca) ?? A.operar(m.tipo, a, b)
     }
@@ -179,7 +210,10 @@ export function evaluarVariante(n: Nodo, error: ErrorAritmetica, variante: Varia
     const indice = productos++
     if (error === 'signo-producto') {
       const toca =
-        variante.tipo === 'signo-dos-negativos' ? a.num < 0 && b.num < 0 : variante.tipo === 'signo-en' && variante.indice === indice
+        variante.tipo === 'signo-dos-negativos'
+          ? a.num < 0 && b.num < 0
+          : // Una sola operación, y solo si hay un negativo: con dos positivos no es la regla del signo.
+            variante.tipo === 'signo-en' && variante.indice === indice && (a.num < 0 || b.num < 0)
       const v = toca ? signoCambiado(bien) : null
       if (v && !signo) signo = { negativos: A.negativos(a, b), op: tipo }
       return o(v, marca) ?? bien

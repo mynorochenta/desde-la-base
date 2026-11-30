@@ -11,19 +11,19 @@ import { deAprender, dePracticar, deResolver, huella } from './huellas.casos'
  * - Cambiaron a propósito al juntar las tres variantes (sumar arriba y abajo,
  *   restar, signo del producto): línea por línea, ninguna respuesta que se
  *   detectaba dejó de detectarse ni cambió de error, y ninguna correcta
- *   cambió. Solo hay detecciones nuevas y el texto nuevo del signo del
- *   producto (ver CLAUDE.md, "Errores típicos").
+ *   cambió. Solo hay detecciones nuevas (las creíbles) y el texto de la
+ *   regla del signo (ver CLAUDE.md, "Errores típicos").
  */
 describe('los errores típicos detectan lo mismo que antes', () => {
   it('Aprender: listas de errores y respuestas revisadas', () => {
-    expect(huella(deAprender())).toBe('771526 99cbfa3e18431f50')
+    expect(huella(deAprender())).toBe('771504 0f7804176759df6f')
   }, 60_000)
 
   it('Resolver: "Revisar mi respuesta" en los dos motores', () => {
-    expect(huella(deResolver())).toBe('554929 c89e2b860932e176')
+    expect(huella(deResolver())).toBe('554496 3afad6043aea07a4')
   }, 120_000)
 
   it('Resolver: "Practicar uno igual" en aritmética', () => {
-    expect(huella(dePracticar())).toBe('213256 c415cec319330a63')
+    expect(huella(dePracticar())).toBe('212880 a0628ba50010852d')
   }, 60_000)
 })

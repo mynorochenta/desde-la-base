@@ -174,7 +174,7 @@ describe('leerRespuesta da lo mismo que el lector viejo', () => {
   // de los errores típicos hay más valores de error y la huella cambió. El
   // lector no cambió.
   it('respuestas correctas y equivocadas de cada generador de Aprender', () => {
-    expect(huella(leerRespuesta, deGeneradores())).toBe('400337 b41032fd7c7dd833')
+    expect(huella(leerRespuesta, deGeneradores())).toBe('398103 c4a338ff3e099737')
   })
 
   it('respuestas de "Revisar mi respuesta" en Resolver', () => {

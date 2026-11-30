@@ -7,9 +7,7 @@ import { signoCambiado } from '../../errores/generales'
 const msgProducto = (negativos: number) =>
   negativos === 2
     ? 'Negativo por negativo da positivo.'
-    : negativos === 1
-      ? 'Cuando un número es negativo y el otro positivo, el resultado es negativo.'
-      : 'Positivo por positivo da positivo.'
+    : 'Cuando un número es negativo y el otro positivo, el resultado es negativo.'
 
 /**
  * La regla del signo para el error de signo en un producto o un cociente.

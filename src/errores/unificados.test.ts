@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { conceptos, type ConceptoId } from '../content/concepts'
 import { generar, plantillas } from '../content/generators'
-import { fraccionesSuma } from '../content/generators/fracciones'
+import { fraccionesMultiplicacion, fraccionesSuma } from '../content/generators/fracciones'
 import { signos } from '../content/generators/signos'
 import type { Plantilla } from '../content/generators/tipos'
 import { armar } from '../engine/ejercicio'
@@ -91,6 +91,21 @@ describe('sumar arriba con arriba y abajo con abajo', () => {
     expect(verificar(ej, '3/14').mensaje).toBe('Cuando el número de abajo es el mismo, no se suma: se queda igual. Solo restas los de arriba.')
   })
 
+  it('solo las formas creíbles: en una sola operación, con fracciones escritas, sin 0 y con el de abajo positivo', () => {
+    const general = { estado: 'incorrecto', errorId: null }
+    // Da 0 por casualidad (1/10 − 1/2 simplificado → 0/8). Resolver ya lo
+    // detectaba antes de este cambio con su forma de siempre (0/12), y se queda.
+    expect(verificar(aprender(MISMO, [10, 1, 5, 1]), '0')).toMatchObject(general)
+    expect(resolver('1/10 - 5/10', '0')).toMatchObject({ estado: 'incorrecto', errorId: 'suma-directa-fracciones' })
+    // Restar abajo deja el de abajo negativo: (3 − 1)/(4 − 5).
+    expect(resolver('3/4 - 1/5', '-2')).toMatchObject(general)
+    // −9/2 sale de otra cuenta y 3/3 es un entero disfrazado.
+    expect(resolver('(-3) ÷ 6 + (-4) - 3/3', '12')).toMatchObject(general)
+    expect(resolver('6/3 - 1/4 - 6', '-37/7')).toMatchObject(general)
+    // En una sola operación de un problema más largo, con el resto bien hecho: 1 + (1/2 + 1/3) → 1 + 2/5.
+    expect(resolver('1 + (1/2 + 1/3)', '7/5')).toMatchObject({ estado: 'incorrecto', errorId: 'suma-directa-fracciones' })
+  })
+
   it('no aplica si uno de los dos es entero', () => {
     for (const forma of FORMAS_SUMA_DIRECTA) {
       expect(sumaDirecta({ n: 2, d: 1 }, { n: 1, d: 4 }, 'suma', forma)).toBeNull()
@@ -117,13 +132,24 @@ describe('signo del producto o del cociente', () => {
     expect(resolver(s, respuesta)).toMatchObject({ estado: 'incorrecto', errorId: 'signo-producto', mensaje })
   })
 
-  it('dentro de un problema más largo señala el producto', () => {
-    expect(resolver('2 + 3 · 4', '-10')).toMatchObject({
+  it('dentro de un problema más largo señala el producto que tiene un negativo', () => {
+    expect(resolver('10 + (-2) · 3', '16')).toMatchObject({
       estado: 'incorrecto',
       errorId: 'signo-producto',
-      mensaje: 'Revisa el signo. Positivo por positivo da positivo.',
+      mensaje: 'Revisa el signo. Cuando un número es negativo y el otro positivo, el resultado es negativo.',
     })
-    expect(resolver('10 + (-2) · 3', '16')).toMatchObject({ estado: 'incorrecto', errorId: 'signo-producto' })
+    expect(resolver('4 + 4 · (-4)', '20')).toMatchObject({ estado: 'incorrecto', errorId: 'signo-producto' })
+  })
+
+  it('con dos positivos no es la regla del signo: queda el mensaje general', () => {
+    // 2 + 3 · 4 → −10 sería cambiarle el signo a 3 · 4.
+    expect(resolver('2 + 3 · 4', '-10')).toMatchObject({ estado: 'incorrecto', errorId: null })
+    // Si todo el resultado quedó con el signo al revés, lo dice la regla general.
+    expect(resolver('6 ÷ 2(1 + 2)', '-9')).toMatchObject({ estado: 'incorrecto', errorId: 'signo' })
+    expect(resolver('2/3 · 4/5', '-8/15')).toMatchObject({ estado: 'incorrecto', errorId: 'signo' })
+    // Aprender, multiplicación de fracciones sin negativos: x = 1/2, y = 3/4.
+    const ej = aprender(fraccionesMultiplicacion.multiplicar, [2, 1, 4, 3, 0])
+    expect(verificar(ej, '-3/8')).toMatchObject({ estado: 'incorrecto', errorId: 'signo', mensaje: 'El número está bien, pero revisa el signo.' })
   })
 
   it('un error que ya se detectaba sigue ganando: −6² ÷ 9 ÷ 6 con 2/3 es el signo de la potencia', () => {

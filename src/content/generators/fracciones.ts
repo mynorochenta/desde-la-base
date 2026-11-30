@@ -10,6 +10,8 @@ import {
   multiplicarEnCruz,
   soloDenominador,
   FORMA_ANTERIOR_APRENDER,
+  FORMAS_SUMA_DIRECTA,
+  sumaDirectaCreible,
   negativos,
   sumasDirectas,
   type Escrita,
@@ -29,17 +31,22 @@ function fraccionSimple(r: Rng, denMax = 9): { n: number; d: number } {
 /**
  * Sumar arriba con arriba y abajo con abajo, con los números como se
  * escriben y simplificados, restando o sumando abajo (errores/aritmetica.ts).
- * `antes` es la forma que Aprender ya detectaba; las `nuevas` van al final de
- * la lista y no toman el valor de una regla general de verificar (signo,
- * volteada), para que ninguna respuesta que ya se reconocía cambie de error.
+ * `antes` es la forma que Aprender ya detectaba. Las `nuevas` solo si son
+ * creíbles (sumaDirectaCreible), van al final de la lista y no toman el valor
+ * de una regla general de verificar (signo, volteada), para que ninguna
+ * respuesta que ya se reconocía cambie de error.
  */
 function sumaDirectaAprender(x: Escrita, y: Escrita, op: 'suma' | 'resta', correcta: Fraction) {
-  const todas = sumasDirectas(x, y, op)
+  const antes = sumasDirectas(x, y, op).filter((e) => e.forma === FORMA_ANTERIOR_APRENDER)
+  const nuevas: Array<{ valor: Fraction; abajo: 'suma' | 'resta' }> = []
   const generales = valoresGenerales(correcta)
-  return {
-    antes: todas.filter((e) => e.forma === FORMA_ANTERIOR_APRENDER),
-    nuevas: todas.filter((e) => e.forma !== FORMA_ANTERIOR_APRENDER && !generales.some((g) => g.equals(e.valor))),
+  for (const forma of FORMAS_SUMA_DIRECTA) {
+    if (forma === FORMA_ANTERIOR_APRENDER) continue
+    const valor = sumaDirectaCreible(x, y, op, forma)
+    if (!valor || generales.some((g) => g.equals(valor)) || [...antes, ...nuevas].some((e) => e.valor.equals(valor))) continue
+    nuevas.push({ valor, abajo: forma.abajo === 'misma' ? op : 'suma' })
   }
+  return { antes, nuevas }
 }
 
 export const fraccionesSimplificar: Plantillas = {
@@ -172,7 +179,8 @@ export const fraccionesMultiplicacion: Plantillas = {
         },
         {
           id: 'signo-producto',
-          valor: signoCambiado(A.mul(B)),
+          // Solo con un negativo: con dos positivos queda la regla general de signo.
+          valor: negativos(A, B) === 0 ? null : signoCambiado(A.mul(B)),
           mensaje: `Revisa el signo. ${reglaDelSigno(negativos(A, B))}`,
         },
       ],

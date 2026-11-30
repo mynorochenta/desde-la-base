@@ -119,6 +119,25 @@ export function sumaDirecta(x: Escrita, y: Escrita, op: 'suma' | 'resta', forma:
 }
 
 /**
+ * Una forma nueva del error solo cuenta si es creíble (criterio aprobado por
+ * el autor). La forma que cada sección ya detectaba no pasa por aquí, para no
+ * perder ninguna detección de antes. null si no es creíble:
+ * - alguna fracción es un entero disfrazado, como 3/3 o 6/3;
+ * - en una resta, restar abajo deja el de abajo en 0 o negativo
+ *   (3/4 − 1/5 → 2/−1 no cuenta);
+ * - el resultado da 0 (1/10 − 5/10 → 0 sale por casualidad).
+ * Los dos.
+ */
+export function sumaDirectaCreible(x: Escrita, y: Escrita, op: 'suma' | 'resta', forma: FormaSumaDirecta): Fraction | null {
+  if (x.n % x.d === 0 || y.n % y.d === 0) return null
+  const a = forma.escrita ? x : simplificada(x)
+  const b = forma.escrita ? y : simplificada(y)
+  if (op === 'resta' && forma.abajo === 'misma' && a.d - b.d <= 0) return null
+  const v = sumaDirecta(x, y, op, forma)
+  return v && !v.isZero() ? v : null
+}
+
+/**
  * Las formas que cada sección ya detectaba antes de juntarlas. Las demás son
  * nuevas y se prueban después de todos los errores que ya existían, para que
  * ninguna respuesta que ya se reconocía cambie de error.
