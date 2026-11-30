@@ -131,7 +131,19 @@ describe('signo del producto o del cociente', () => {
   })
 })
 
+/** La respuesta correcta escrita sin simplificar: 1/3 → 2/6, 3/9, 7/21; 2 → 4/2, 6/3. */
+const formasSinSimplificar = (r: Fraction) => [2, 3, 7].map((k) => `${r.num * k}/${r.den * k}`)
+
 describe('una respuesta correcta nunca es un error', () => {
+  it('3/6 − 1/6: 1/3 es correcto y 2/6 es "casi", en las dos secciones', () => {
+    const ej = aprender(MISMO, [6, 3, 1, 1])
+    expect(ej.errores.some((e) => e.valor.equals(Fraction.of(1, 3)))).toBe(false)
+    expect(verificar(ej, '1/3').estado).toBe('correcto')
+    expect(verificar(ej, '2/6').estado).toBe('casi')
+    expect(resolver('3/6 - 1/6', '1/3').estado).toBe('correcto')
+    expect(resolver('3/6 - 1/6', '2/6').estado).toBe('casi')
+  })
+
   it('Aprender: cada plantilla con 400 semillas', () => {
     let revisadas = 0
     for (const concepto of Object.keys(conceptos) as ConceptoId[]) {
@@ -142,7 +154,7 @@ describe('una respuesta correcta nunca es un error', () => {
           const r = ej.respuesta
           expect(verificar(ej, r.toString()).estado).toBe('correcto')
           // Sin simplificar puede ser "casi", pero nunca un error.
-          if (!r.isInteger()) expect(verificar(ej, `${r.num * 3}/${r.den * 3}`).estado).not.toBe('incorrecto')
+          for (const t of formasSinSimplificar(r)) expect(verificar(ej, t).estado).not.toBe('incorrecto')
           revisadas++
         }
       }
@@ -177,6 +189,7 @@ describe('una respuesta correcta nunca es un error', () => {
         }
         if (!correcta) continue
         expect(revisar(p, correcta.toString()).estado).toBe('correcto')
+        for (const t of formasSinSimplificar(correcta)) expect(revisar(p, t).estado).not.toBe('incorrecto')
         revisadas++
       }
     }
