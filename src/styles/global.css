@@ -171,30 +171,6 @@ a {
   color: var(--texto-suave);
 }
 
-.reporte-panel {
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.5rem;
-}
-
-.reporte-panel label {
-  margin-top: 0.5rem;
-  font-weight: 700;
-}
-
-.reporte-panel textarea {
-  width: 100%;
-  font: inherit;
-  padding: 0.5rem;
-  border: 1.5px solid var(--cuadricula);
-  border-radius: 0.4rem;
-  background: #fff;
-  color: var(--texto);
-  resize: vertical;
-}
-
 .reporte-nota {
   font-size: var(--t-1);
   color: var(--texto-suave);

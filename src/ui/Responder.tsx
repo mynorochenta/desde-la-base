@@ -132,7 +132,7 @@ export function Responder({
         </>
       )}
 
-      <ReportarError ejercicio={ejercicio} respuesta={entrada} />
+      <ReportarError />
     </div>
   )
 }

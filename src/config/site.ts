@@ -1,26 +1,17 @@
 /**
  * Configuración que puedes cambiar sin tocar el resto del código.
  *
- * Formularios externos (Tally o Google Forms):
- * - En Google Forms: "Obtener vínculo previamente completado" te da los
- *   nombres de campo `entry.123456`. Ponlos en `fields`.
- * - En Tally: usa "hidden fields" y pon sus nombres en `fields`.
+ * Formularios externos (Google Forms). Los enlaces abren el formulario vacío,
+ * en otra pestaña: no se manda ningún dato de quien usa la app.
  */
 export const site = {
   nombre: 'Desde la base',
 
   reportarError: {
-    url: 'https://tally.so/r/CAMBIAR',
-    fields: {
-      concepto: 'concepto',
-      ejercicio: 'ejercicio',
-      respuesta: 'respuesta',
-      semilla: 'semilla',
-      comentario: 'comentario',
-    },
+    url: 'https://forms.gle/iX7MCj4Q3zzwoPXx7',
   },
 
   sugerencias: {
-    url: 'https://tally.so/r/CAMBIAR',
+    url: 'https://forms.gle/xnsE2nrN591XQyyi6',
   },
 } as const
