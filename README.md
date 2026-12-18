@@ -124,7 +124,7 @@ El build es un sitio estático con rutas por hash (`#/diagnostico`), así que no
 
 ### Vercel
 
-Importa el repositorio en Vercel. [`vercel.json`](vercel.json) ya trae el comando de build, la carpeta `dist` y caché largo para los archivos con hash.
+Importa el repositorio en Vercel con framework **Vite**, comando `npm run build` y carpeta `dist` ([`vercel.json`](vercel.json) ya los trae, junto con caché largo para los archivos con hash). Se publica desde `main` y cada pull request recibe su propia vista previa.
 
 ### GitHub Pages
 
@@ -136,7 +136,7 @@ Como el build usa rutas relativas, funciona igual en `usuario.github.io/reposito
 
 ## Configurar los formularios
 
-Los botones **Reportar un error** y **Sugerencias** abren formularios externos (Tally o Google Forms). Pon sus enlaces en [`src/config/site.ts`](src/config/site.ts); el archivo explica cómo hacerlo.
+Los botones **Reportar un error** y **Sugerencias** abren formularios externos de Google Forms. Sus enlaces están en [`src/config/site.ts`](src/config/site.ts) y abren el formulario vacío en otra pestaña.
 
 El reporte llena solo estos campos:
 

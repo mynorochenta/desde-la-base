@@ -322,7 +322,7 @@ src/
 ├─ resolver/      Campo para escribir el problema, visor de pasos, revisar mi respuesta y la hoja de mini lección
 ├─ screens/       Resolver, Solucion, Inicio (portada de Aprender), Diagnóstico, Resultado, LeccionSignos
 ├─ ui/            BarraSecciones, ExpresionAnimada, movimiento.ts, velocidad.ts, Teclado, Responder, RectaNumerica (Mafs), MapaConceptos, Formula (KaTeX)…
-└─ config/        site.ts: enlaces de los formularios externos (reportar error, sugerencias)
+└─ config/        site.ts: enlaces de los formularios externos (Google Forms: reportar error, sugerencias)
 ```
 
 Tecnologías: Vite 8, React 19, TypeScript estricto (sin `enum`), Mafs, KaTeX, MathLive, Motion, GSAP, Vitest y oxlint.
@@ -358,7 +358,20 @@ Antes de cada commit tienen que pasar sin errores:
   - reescribir el historial de git o borrar ramas;
   - manejar claves o secretos (nunca se suben al repositorio).
 - **Este archivo se actualiza al terminar cada etapa.**
-- **Publicación pendiente.** Todavía no se publica el sitio, ni en Vercel ni en GitHub Pages, hasta que el autor lo pida. El workflow de Pages solo corre a mano.
+- **Publicación pendiente.** Todavía no se publica el sitio, ni en Vercel ni en GitHub Pages, hasta que el autor lo pida. El workflow de Pages solo corre a mano. Ver [Publicación en Vercel](#publicación-en-vercel-lista-sin-publicar).
+
+## Publicación en Vercel (lista, sin publicar)
+
+El repositorio está listo para importarse en Vercel; el autor lo conecta cuando quiera. Nadie más publica ni conecta servicios.
+
+- **Se publica desde `main`.** Cada push a `main` (por ejemplo, al fusionar un PR) publica el sitio de producción.
+- **Cada PR genera una vista previa** con su propio enlace, para probarlo antes de fusionar.
+- **Ajustes al importar:** framework **Vite**, comando de build `npm run build`, carpeta de salida `dist`, instalación `npm install` (o `npm ci`), sin variables de entorno. `vercel.json` ya los fija, junto con un caché largo para `assets/` (archivos con hash).
+- **Sin rewrite a `index.html`:** las rutas van en el hash (`#/resolver?p=…`). El servidor siempre recibe `/`, así que recargar cualquier pantalla no da 404.
+- **`base: './'`** en `vite.config.ts`, a propósito: el mismo build sirve en la raíz de Vercel y en `usuario.github.io/repositorio/`. Fuentes, íconos y scripts salen con rutas relativas.
+- **Enlaces que se comparten:** `/#/resolver?p=<problema codificado>`. El `?p=` antes del `#` (por ejemplo `/?p=3/4`) no se lee.
+- **Nada de analítica, cookies ni recolección de datos** sin aprobación del autor (tampoco `@vercel/analytics` ni Speed Insights).
+- **Formularios** (`src/config/site.ts`): Google Forms para reportar un error y para sugerencias. Todos los enlaces abren el formulario **vacío** en otra pestaña con `rel="noopener noreferrer"`; no se prellenan con datos del ejercicio ni de la persona. Lo revisa `src/config/site.test.ts`.
 
 ## Fases
 
