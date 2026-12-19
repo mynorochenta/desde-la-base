@@ -21,25 +21,9 @@ import type { Revision } from '../motores/tipos'
  * sola línea, cambia la huella.
  */
 
-export type Linea = [clave: string, resultado: string]
-
-/** Huella de muchas líneas: "cantidad hash". Dos FNV-1a de 32 bits con semillas distintas. */
-export function huella(lineas: Iterable<Linea>): string {
-  let a = 0x811c9dc5
-  let b = 0x01000193
-  let n = 0
-  for (const [clave, r] of lineas) {
-    const linea = `${clave}\u0000${r}\u0001`
-    for (let i = 0; i < linea.length; i++) {
-      const c = linea.charCodeAt(i)
-      a = Math.imul(a ^ c, 0x01000193)
-      b = Math.imul(b ^ c, 0x5bd1e995)
-    }
-    n++
-  }
-  const hex = (x: number) => (x >>> 0).toString(16).padStart(8, '0')
-  return `${n} ${hex(a)}${hex(b)}`
-}
+// La huella se calcula igual que siempre; ahora vive en src/pruebas/huella.ts.
+export { huella, type Linea } from '../pruebas/huella'
+import type { Linea } from '../pruebas/huella'
 
 const resumirAprender = (r: ReturnType<typeof verificar>) =>
   r.estado === 'incorrecto' ? `${r.estado}|${r.errorId}|${r.mensaje}` : `${r.estado}|${r.mensaje}`
