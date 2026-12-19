@@ -1,0 +1,34 @@
+total	32775 9a2a1ff9d538d875
+1	1000 2e18921257be809a	2x	→	7 \cdot \frac{2}{3}
+2	1000 8abb3ba52af0c21d	5 \cdot \frac{1}{6}	→	(2 + 1) · (-9) - -2^2
+3	1000 88aa95eb60888e6b	5 - 2^2	→	5^-2 + 5/8 - 11 · 1
+4	1000 0ffd1fc671aad9fe	12 ÷ (4 + 7) - 8/3 ÷ (-2)	→	-x - 9 = x + 15
+5	1000 c146165ce359f46c	2(x - 15) = x - 4	→	x - 4 = 14
+6	1000 50097fae952344c8	-(x + 7) = 4	→	 35i
+7	1000 5c12630aabf59590	100\mixto{1}{1}{2}~	→	1²12ab
+8	1000 7158e3795efb3fad	x:\mixto{1}{1}{2}	→	\left(10\right)\frac{x}{2x}
+9	1000 867e2a48a2787108	-5^{y-5}	→	a^{x}
+10	1000 ff7a5020202b8574	\frac{4-9x}{9^{y}}=\left(a\right)	→	-a-0
+11	1000 7b6c401761a47c53	\left(\frac{\frac{a}{3x}}{\left(11\right)}\right)	→	\frac{8x}{x}
+12	1000 f13d4e25f16401c9	5^{9}=\left(5\right)	→	10+6-a\div9-a+5ax
+13	1000 38cbb8d5c50edbd7	x\cdot5=x^{8x}1-5	→	-2x+a=--10
+14	1000 10459173bf1e0055	1^{89}	→	\left(\frac{yy}{a^{6}}\right)
+15	1000 f8c57ce162ea9351	\frac{6x+x}{6\cdot10}	→	2+a+3x+5x
+16	1000 691c63e35c45349d	x-9x=a\cdot3x	→	4x\div6
+17	1000 8032df6daad91377	--\frac{x}{1}	→	11-1
+18	1000 ac1dc97bd563c091	a+y=\left(-9x\right)	→	37x
+19	1000 baebd87c95190836	--\frac{9}{y}	→	-11^{x}-\left(x\right)-7\div2
+20	1000 1562e0a8b150dba8	4-8=x\cdot0+2+a	→	4x^{a}+\frac{x}{a}-y-011-x
+21	1000 f03646be0af873c2	9x+x=\left(1\right)	→	\frac{6x-5}{3+x}
+22	1000 c151a1042d1a9430	\frac{x}{5}5\div5	→	-8-y-2xy-2+y=\left(y\right)
+23	1000 157be22e9ca77f00	9x+y+y\div5x-4+8x\cdot3^{2x}	→	-0\div1-\frac{\left(y\right)}{10-11}
+24	1000 d1039f95504f58e1	\frac{a}{3x}1^{a}\div\left(9x\right)-\frac{x}{y}	→	\left(8x\right)+x+a
+25	1000 41ab02a424a47034	-7^{x}+y^{4}	→	x+2=6
+26	1000 1ae85a7d223a2f41	x^{9x\div5x}	→	\frac{\frac{4}{11}}{-y}
+27	1000 38511dc502ea810f	\frac{x}{x}+4x+11=y^{7x}	→	2x+9=7
+28	1000 07564cf2ad2e4db2	a-y-\left(a\right)=a\div3	→	x^{x\div7x}-\frac{9+x}{a-8}
+29	1000 f5aa037f6e43fe2f	\frac{8x}{x}+2^{8x}	→	x^{7}=x^{a}
+30	1000 a2440b8e13c41ad8	-a+\left(9\right)\frac{y}{6}-x-y=y	→	a^{\left(x\right)}=-x
+31	1000 f304da09ef710d11	x^{a^{2x}-2x-a}=2x	→	\frac{a+x+a-7}{--10}=x\cdot3x\cdot12-x
+32	1000 b94047fca66cbd8a	\frac{a}{1}+8x+x-9x^{\left(0\right)}=91\left(10\right)	→	-x\cdot9x\cdot11
+33	775 42c2ba9fa8e6a9f5	-a-12-\left(a\right)\div\left(9x\right)=y	→	y^{-y+a+a}

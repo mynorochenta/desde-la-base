@@ -217,6 +217,17 @@ Las cuentas usan `Fraction` con números de JavaScript, que solo son exactos has
   - Los errores de botones y formularios no llegan solos a la red: `useProtegido` (`ui/useProtegido.ts`) los manda. Lo usan `RevisarRespuesta` y `Responder`.
 - **Pruebas:** `src/motores/grandes.test.ts` (respuestas, problemas, los dos motores, Aprender, miles de textos al azar con números enormes y la red de seguridad).
 
+## Huellas (pruebas que cuidan que nada cambie sin querer)
+
+Una huella resume miles de entradas y lo que da cada una en "cantidad hash". Si cambia una sola línea, la prueba falla.
+
+- **Código:** `src/pruebas/huella.ts` (solo pruebas). Además del total, guarda un hash por cada grupo de 1 000 líneas en `src/pruebas/huellas/<nombre>.txt`, con la primera y la última entrada del grupo. Si una huella falla, Vitest muestra justo los grupos que cambiaron.
+- **Lo que cuidan:**
+  - `parser-escogidos` (un grupo por caso: los ambiguos, lo que produce MathLive y las convenciones), `parser-lecturas` (AST con sus ids, avisos y errores de unas 166 000 entradas) y `parser-dibujos` (lo que dibuja "Así entendí tu problema"): `src/expr/lectura.test.ts`.
+  - `soluciones`: pasos, frames con su AST, resultado y comprobación de los dos motores, y lo que se dice cuando ningún motor reconoce el problema: `src/motores/soluciones.test.ts`.
+  - `errores-*` (errores típicos) y `respuesta-*` (lector de respuestas), las de antes, con los mismos totales.
+- **Cambiarlas** solo cuando el cambio es a propósito y el autor lo aprobó: `npx vitest run -u <prueba>` vuelve a grabar los archivos, y el total escrito en la prueba se cambia a mano.
+
 ## Árbol del porqué
 
 Cada paso tiene botones con los conceptos que usa. Cada botón abre la **mini lección** de ese concepto:
@@ -322,7 +333,8 @@ src/
 ├─ resolver/      Campo para escribir el problema, visor de pasos, revisar mi respuesta y la hoja de mini lección
 ├─ screens/       Resolver, Solucion, Inicio (portada de Aprender), Diagnóstico, Resultado, LeccionSignos
 ├─ ui/            BarraSecciones, ExpresionAnimada, movimiento.ts, velocidad.ts, Teclado, Responder, RectaNumerica (Mafs), MapaConceptos, Formula (KaTeX)…
-└─ config/        site.ts: enlaces de los formularios externos (Google Forms: reportar error, sugerencias)
+├─ config/        site.ts: enlaces de los formularios externos (Google Forms: reportar error, sugerencias)
+└─ pruebas/       Huellas para las pruebas (huella.ts) y sus hashes por grupo (huellas/*.txt); no llega a la página
 ```
 
 Tecnologías: Vite 8, React 19, TypeScript estricto (sin `enum`), Mafs, KaTeX, MathLive, Motion, GSAP, Vitest y oxlint.
@@ -386,10 +398,16 @@ El repositorio está listo para importarse en Vercel; el autor lo conecta cuando
    1. **(Hecha)** Núcleo y navegación: parser → AST, evaluador exacto, despachador, tokens y FLIP, barra Resolver / Aprender y entrada del problema. Sin motores todavía: todo problema dice "todavía no sé resolverlo".
    2. **(Hecha)** Motor de aritmética: pasos animados, recta numérica, revisar mi respuesta, practicar uno igual y las mini lecciones de sus conceptos.
    3. **(Hecha)** Motor de ecuaciones lineales: balanza, casos sin solución o con infinitas soluciones y su mini lección.
-3. **Después de Resolver:**
+3. **Núcleo algebraico (aprobado el 2026-12-18; va por etapas).** Meta: llegar a cálculo siguiendo el orden del repaso de álgebra de Stewart, sin copiar ejercicios ni textos de ningún libro. Cada tema trae mini lección, motor con pasos y revisión de respuestas, y práctica.
+   - **Decisiones:** todo propio, sin librerías en la página (una librería solo para pruebas se pide aparte, si hace falta al factorizar); "1/2x" en texto es ½·x, con aviso; e e i siguen siendo letras; √(x²) = |x| con nota, y responder x es "casi" (solo vale si x ≥ 0); sin BigInt por ahora.
+   - **Interfaz:** se mejora "Así entendí tu problema" (no hay pantalla nueva) para aclarar casos ambiguos con · y paréntesis; teclado con letras y √; la tarea (Simplificar, Expandir, Factorizar) se elige antes de resolver, con Simplificar marcada. Cada pantalla se describe al autor antes de hacerla.
+   - **Arquitectura aprobada:** `Resultado` de tipo expresión con condiciones de dominio, tareas por motor, comprobación con forma normal y con puntos (si no están de acuerdo, no se muestra la solución) y la carpeta `src/algebra/`. Separar `detectar` y `resolver` para cargar cada motor solo cuando se usa va en su propio PR.
+   - **Etapas:** 0, huellas **(hecha)** → mejorar "Así entendí tu problema" → 1, núcleo sin cambios visibles → carga perezosa de motores → 2, motor "Expandir y simplificar" → 2b, Aprender (nodos nuevos, lección y diagnóstico) → 3, fracciones algebraicas → factorizar → …
+   - **Para después (no se construye todavía):** modo "¿Qué harías ahora?" (elegir el paso entre 2 o 3 opciones; las equivocadas salen del catálogo de errores) y botón "Me perdí aquí" en cada paso.
+4. **Después de Resolver:**
    - decimales en los motores (siguiente mejora, por el examen de la USAC);
    - portada y pantallas de Aprender aprovechando el ancho en tablet y computadora;
    - lecciones completas de todas las bases en Aprender;
    - pantalla para exportar e importar el progreso con un código.
-4. **Fase 3:** simulacro cronometrado del examen de admisión de la USAC y uso sin internet (PWA).
-5. **Fase 4:** precálculo, trigonometría, álgebra lineal y cálculo.
+5. **Fase 3:** simulacro cronometrado del examen de admisión de la USAC y uso sin internet (PWA).
+6. **Fase 4:** precálculo, trigonometría, álgebra lineal y cálculo.
