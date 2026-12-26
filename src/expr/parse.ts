@@ -215,6 +215,13 @@ export function tokenizar(s: string, opciones: OpcionesTokens = {}): Tok[] {
   return toks
 }
 
+/**
+ * Dónde va un número. En un lugar normal, 3/4 entre dos números se agrupa como
+ * una fracción: 6 ÷ 3/4 = 8. Después de una barra o en un exponente no se
+ * agrupa: x/2/3 = (x/2)/3 y 2^4/2 = (2^4)/2.
+ */
+type Lugar = 'normal' | 'barra' | 'exponente'
+
 // ── Parser ───────────────────────────────────────────────────────────────
 
 class Lector {
@@ -332,18 +339,16 @@ class Lector {
 
   private termino(): Nodo {
     let n = this.unario()
-    // Después de x^2/3, otra barra sigue de izquierda a derecha: 2^4/2/2 = (2^4/2)/2.
-    let enCadena = false
     for (;;) {
       const t = this.mira()
       if (!t) break
       if (t.t === '*' || t.t === '÷' || t.t === '/') {
-        enCadena = t.t === '/' && (enCadena || this.ultimaPotencia?.fin === this.pos)
         if (t.t === '/') this.revisaExponenteBarra()
         this.pos++
         if (!this.mira()) falla('sintaxis', 'Después del último signo falta un número.')
         const inicio = this.pos
-        const der = this.unario(!enCadena)
+        // Varias barras van de izquierda a derecha: x/2/3 = (x/2)/3. Por eso, después de una, 2/3 no se agrupa.
+        const der = this.unario(t.t === '/' ? 'barra' : 'normal')
         if (t.t === '*') n = { tipo: 'producto', id: this.id(), izq: n, der, forma: t.forma }
         else if (t.t === '÷') n = { tipo: 'division', id: this.id(), izq: n, der }
         else n = { tipo: 'frac', id: this.id(), num: quitaPar(n), den: quitaPar(der) }
@@ -439,17 +444,13 @@ class Lector {
     return null
   }
 
-  /**
-   * `agrupar`: si 3/4 entre dos números se agrupa como una fracción. En un
-   * exponente no: el exponente de 2^4/2 es solo el 4.
-   */
-  private unario(agrupar = true): Nodo {
+  private unario(lugar: Lugar = 'normal'): Nodo {
     const t = this.mira()
     if (t?.t === '-' || t?.t === '+') {
       this.pos++
       this.entra()
       if (!this.mira()) falla('sintaxis', 'Después del signo falta un número.')
-      const arg = this.unario(agrupar)
+      const arg = this.unario(lugar)
       this.sale()
       if (t.t === '+') return arg
       const finBase = this.finBases.get(arg.id)
@@ -465,12 +466,12 @@ class Lector {
       }
       return { tipo: 'neg', id: this.id(), arg }
     }
-    return this.potencia(agrupar)
+    return this.potencia(lugar)
   }
 
-  private potencia(agrupar = true): Nodo {
+  private potencia(lugar: Lugar = 'normal'): Nodo {
     const inicio = this.pos
-    const base = this.primario(agrupar)
+    const base = this.primario(lugar)
     if (this.mira()?.t !== '^') return base
     const finBase = this.finLeido()
     this.pos++
@@ -478,13 +479,13 @@ class Lector {
     const inicioExp = this.pos
     const finPrimerExp = this.finPrimerExponente()
     this.entra()
-    const exp = this.unario(false)
+    const exp = this.unario('exponente')
     this.sale()
     const n: Nodo = { tipo: 'pot', id: this.id(), base, exp }
     this.finBases.set(n.id, finBase)
     if (exp.tipo === 'pot') {
       // 2^3^2, no 2^{3^2}: con llaves ya se ve cuál es el exponente.
-      if (agrupar && finPrimerExp !== null) {
+      if (lugar !== 'exponente' && finPrimerExp !== null) {
         this.avisa(
           'potencia-doble',
           {
@@ -524,7 +525,7 @@ class Lector {
     return falla('sintaxis', 'A la fracción le falta el número de arriba o el de abajo.')
   }
 
-  private primario(agrupar = true): Nodo {
+  private primario(lugar: Lugar = 'normal'): Nodo {
     const t = this.toma()
     switch (t.t) {
       case 'num': {
@@ -532,7 +533,7 @@ class Lector {
         // 3/4 escrito entre dos números es una fracción: se agrupa antes que todo.
         const b = this.mira()
         const c = this.mira(1)
-        if (agrupar && b?.t === '/' && c?.t === 'num' && this.mira(2)?.t !== '^') {
+        if (lugar === 'normal' && b?.t === '/' && c?.t === 'num' && this.mira(2)?.t !== '^') {
           this.pos += 2
           const f: Nodo = { tipo: 'frac', id: this.id(), num: n, den: { tipo: 'num', id: this.id(), valor: c.v } }
           this.divisores.set(f.id, this.pos - 1)

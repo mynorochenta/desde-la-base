@@ -52,7 +52,8 @@ Es para el estudiante que tiene un problema **hoy**, por ejemplo uno de la tarea
   - −3² = −9 y (−3)² = 9. Al escribir −3² se muestra una nota.
   - La multiplicación sin signo tiene la misma prioridad que la de con signo: 6 ÷ 2(1 + 2) = 9. Se muestra una nota que dice que algunos libros y calculadoras dan 1 y recomienda usar paréntesis.
   - "3/4" entre dos números es una fracción y se agrupa primero: 6 ÷ 3/4 = 8.
-  - En un exponente no se agrupa: el exponente sin paréntesis es solo el número completo con su signo (x^10, x^-1), una letra o un paréntesis. 2^4/2 = (2^4)/2 = 8 y x^2/3 = (x^2)/3; para lo otro se escribe x^(2/3). Si sigue otra barra, va de izquierda a derecha: 2^4/2/2 = 4.
+  - En un exponente no se agrupa: el exponente sin paréntesis es solo el número completo con su signo (x^10, x^-1), una letra o un paréntesis. 2^4/2 = (2^4)/2 = 8 y x^2/3 = (x^2)/3; para lo otro se escribe x^(2/3).
+  - Varias barras seguidas van de izquierda a derecha: x/2/3 = (x/2)/3 y 12/2/3 = 2.
   - 3/4x es ¾ · x y 6 ÷ 2x es (6 ÷ 2) · x. 2^3^2 es 2^(3²).
   - División entre cero: "no está definido".
   - Decimales: todavía no se aceptan. **Siguiente mejora**, porque son comunes en el examen de admisión de la USAC.
