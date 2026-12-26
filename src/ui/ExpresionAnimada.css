@@ -70,6 +70,14 @@
   margin-top: -0.15em;
 }
 
+.ea-pot-alta {
+  align-items: flex-end;
+}
+
+.ea-pot-alta > .ea-exp {
+  margin: 0 0 1em;
+}
+
 .ea-exp .katex,
 .ea-base .katex {
   line-height: 1;

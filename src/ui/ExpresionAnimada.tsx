@@ -54,6 +54,8 @@ function Tokens({ lista, marcas }: { lista: Token[]; marcas: Marcas }) {
         const clase = [
           'ea-token',
           `ea-${t.tipo === 'simbolo' ? t.rol : t.tipo}`,
+          // Una fracción en el exponente es alta: hay que subirla para que no parezca un factor.
+          t.tipo === 'pot' && t.exp.some((x) => x.tipo === 'frac') ? 'ea-pot-alta' : '',
           marcas.resaltados.has(base) ? 'ea-resaltado' : '',
           marcas.tachados.has(base) ? 'ea-tachado' : '',
         ]

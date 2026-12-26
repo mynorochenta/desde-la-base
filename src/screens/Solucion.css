@@ -30,6 +30,28 @@
   max-width: 40rem;
 }
 
+.solucion-es-decir {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.6rem;
+  max-width: 100%;
+}
+
+.solucion-es-decir-titulo {
+  font-family: var(--mano);
+  font-size: var(--t1);
+  color: var(--tinta);
+}
+
+.solucion-lectura {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 40rem;
+}
+
 .solucion-crudo code {
   font-family: ui-monospace, monospace;
   background: #fff;

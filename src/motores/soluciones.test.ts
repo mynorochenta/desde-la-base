@@ -11,6 +11,6 @@ import { soluciones } from './soluciones.casos'
  */
 describe('los motores resuelven igual que antes', () => {
   it('aritmética, ecuaciones lineales y problemas que no reconocen', async () => {
-    expect(await revisarHuella('soluciones', soluciones())).toBe('60522 548e3d86010be0ee')
+    expect(await revisarHuella('soluciones', soluciones())).toBe('60524 0c80a18c3375037e')
   }, 300_000)
 })

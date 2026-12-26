@@ -1,4 +1,5 @@
 import type { Nodo } from './ast'
+import { textoDe } from './tokens'
 
 /**
  * Lee un problema escrito como texto ("3/4 + 2·(-5)") o como el LaTeX que
@@ -13,8 +14,28 @@ export const LARGO_MAXIMO = 300
 const PROFUNDIDAD_MAXIMA = 40
 const DIGITOS_MAXIMOS = 9
 
-export type AvisoId = 'menos-potencia' | 'division-implicita'
-export type Aviso = { id: AvisoId; mensaje: string }
+export type AvisoId = 'menos-potencia' | 'division-implicita' | 'fraccion-pegada' | 'exponente-barra' | 'potencia-doble'
+
+/**
+ * Una parte del problema que se puede leer de dos maneras. "Así entendí tu
+ * problema" muestra la lectura elegida con · y paréntesis (aclarar.ts) y
+ * ofrece la otra.
+ */
+export type Aviso = {
+  id: AvisoId
+  mensaje: string
+  /** La pregunta del botón con la otra lectura. */
+  pregunta: string
+  /** El problema completo escrito con paréntesis para que se lea de la otra manera. */
+  otra: string
+  /** ids de los nodos que se aclaran entre paréntesis. */
+  agrupar: string[]
+  /** ids de los productos sin signo que se aclaran con ·. */
+  punto: string[]
+}
+
+/** Un aviso mientras se lee: guarda dónde van los paréntesis de la otra lectura. */
+type AvisoAbierto = Omit<Aviso, 'otra'> & { parentesis: { abre: number; cierra: number }[] }
 
 export type ErrorLectura =
   | { tipo: 'vacio'; mensaje: string }
@@ -200,7 +221,13 @@ class Lector {
   private pos = 0
   private cuenta = 0
   private profundidad = 0
-  readonly avisos: Aviso[] = []
+  private readonly abiertos: AvisoAbierto[] = []
+  /** Fracciones con / y divisiones con ÷: en qué token empieza lo de abajo. */
+  private readonly divisores = new Map<string, number>()
+  /** Dónde termina en el texto la base de cada potencia. */
+  private readonly finBases = new Map<string, number>()
+  /** La última potencia con un exponente sin paréntesis ni llaves: 2^4, x^-1. */
+  private ultimaPotencia: { id: string; inicioExp: number; fin: number } | null = null
   private readonly toks: Tok[]
   private readonly fuente: string
 
@@ -212,6 +239,39 @@ class Lector {
   private id() {
     return `n${++this.cuenta}`
   }
+
+  /** Los avisos, con el problema reescrito de la otra manera. */
+  avisos(): Aviso[] {
+    return this.abiertos.map(({ parentesis, ...aviso }) => {
+      const cortes = parentesis.flatMap(({ abre, cierra }) => [
+        { en: abre, signo: '(' },
+        { en: cierra, signo: ')' },
+      ])
+      // De atrás hacia adelante, para no mover las posiciones que faltan.
+      cortes.sort((a, b) => b.en - a.en)
+      let otra = this.fuente
+      for (const c of cortes) otra = otra.slice(0, c.en) + c.signo + otra.slice(c.en)
+      return { ...aviso, otra }
+    })
+  }
+
+  /** Agrega un aviso. Si ya hay uno igual, le suma este lugar: el botón cambia todos a la vez. */
+  private avisa(id: AvisoId, textos: { mensaje: string; pregunta: string }, lugar: { abre: number; cierra: number; agrupar?: string; punto?: string }) {
+    let a = this.abiertos.find((x) => x.id === id)
+    if (!a) {
+      a = { id, ...textos, agrupar: [], punto: [], parentesis: [] }
+      this.abiertos.push(a)
+    }
+    a.parentesis.push({ abre: lugar.abre, cierra: lugar.cierra })
+    if (lugar.agrupar) a.agrupar.push(lugar.agrupar)
+    if (lugar.punto) a.punto.push(lugar.punto)
+  }
+
+  /** Donde termina, en el texto, lo último que se leyó. */
+  private finLeido() {
+    return this.toks[this.pos - 1].f
+  }
+
   private mira(k = 0): Tok | undefined {
     return this.toks[this.pos + k]
   }
@@ -272,34 +332,67 @@ class Lector {
 
   private termino(): Nodo {
     let n = this.unario()
+    // Después de x^2/3, otra barra sigue de izquierda a derecha: 2^4/2/2 = (2^4/2)/2.
+    let enCadena = false
     for (;;) {
       const t = this.mira()
       if (!t) break
       if (t.t === '*' || t.t === '÷' || t.t === '/') {
+        enCadena = t.t === '/' && (enCadena || this.ultimaPotencia?.fin === this.pos)
+        if (t.t === '/') this.revisaExponenteBarra()
         this.pos++
         if (!this.mira()) falla('sintaxis', 'Después del último signo falta un número.')
-        const der = this.unario()
+        const inicio = this.pos
+        const der = this.unario(!enCadena)
         if (t.t === '*') n = { tipo: 'producto', id: this.id(), izq: n, der, forma: t.forma }
         else if (t.t === '÷') n = { tipo: 'division', id: this.id(), izq: n, der }
         else n = { tipo: 'frac', id: this.id(), num: quitaPar(n), den: quitaPar(der) }
+        if (t.t !== '*') this.divisores.set(n.id, inicio)
         continue
       }
       if (this.empiezaPrimario(t)) {
-        this.revisaJuntos(n, t)
-        const der = this.potencia()
-        if (n.tipo === 'division' && der.tipo === 'par' && !this.avisos.some((a) => a.id === 'division-implicita')) {
-          this.avisos.push({
-            id: 'division-implicita',
-            mensaje:
-              'Esta forma de escribir se presta a confusión. Aquí la multiplicación sin signo va en el mismo orden que la división, de izquierda a derecha. Algunos libros y calculadoras lo leen distinto y les da otro resultado. Para que no haya duda, usa paréntesis.',
-          })
-        }
-        n = { tipo: 'producto', id: this.id(), izq: n, der, forma: 'implicita' }
+        n = this.pegados(n)
         continue
       }
       break
     }
     return n
+  }
+
+  /** Lo que se multiplica sin signo después de `n`: 2x, 3(4), 3/4x(x + 1). */
+  private pegados(n: Nodo): Nodo {
+    const dividido = ultimoFactor(n)
+    const inicio = this.divisores.get(dividido.id)
+    let primero: { id: string; der: Nodo } | null = null
+    let cuantos = 0
+    for (let t = this.mira(); t && this.empiezaPrimario(t); t = this.mira()) {
+      this.revisaJuntos(n, t)
+      const der = this.potencia()
+      n = { tipo: 'producto', id: this.id(), izq: n, der, forma: 'implicita' }
+      primero ??= { id: n.id, der }
+      cuantos++
+    }
+    if (inicio !== undefined && primero) {
+      const lugar = { abre: this.toks[inicio].i, cierra: this.finLeido(), punto: primero.id }
+      if (dividido.tipo === 'division') this.avisa('division-implicita', textosDivision(dividido), { ...lugar, agrupar: dividido.id })
+      else this.avisa('fraccion-pegada', textosFraccion(dividido, primero.der, cuantos), lugar)
+    }
+    return n
+  }
+
+  /** 2^4/2 se lee (2^4)/2. Avisa, porque también se podría querer 2^(4/2). */
+  private revisaExponenteBarra() {
+    const p = this.ultimaPotencia
+    const abajo = this.mira(1)
+    if (p?.fin !== this.pos || abajo?.t !== 'num' || this.mira(2)?.t === '^') return
+    this.avisa(
+      'exponente-barra',
+      {
+        mensaje: 'Sin paréntesis, el exponente es solo lo que está antes de la barra /. Primero va la potencia y después la división.',
+        pregunta: '¿Toda la fracción va en el exponente? Toca aquí:',
+      },
+      { abre: this.toks[p.inicioExp].i, cierra: abajo.f, agrupar: p.id },
+    )
   }
 
   /** Revisa dos cosas pegadas sin signo: "x2" y "1 1/2" no se aceptan tal cual. */
@@ -346,37 +439,72 @@ class Lector {
     return null
   }
 
-  private unario(): Nodo {
+  /**
+   * `agrupar`: si 3/4 entre dos números se agrupa como una fracción. En un
+   * exponente no: el exponente de 2^4/2 es solo el 4.
+   */
+  private unario(agrupar = true): Nodo {
     const t = this.mira()
     if (t?.t === '-' || t?.t === '+') {
       this.pos++
       this.entra()
       if (!this.mira()) falla('sintaxis', 'Después del signo falta un número.')
-      const arg = this.unario()
+      const arg = this.unario(agrupar)
       this.sale()
       if (t.t === '+') return arg
-      if (arg.tipo === 'pot' && arg.base.tipo === 'num' && !this.avisos.some((a) => a.id === 'menos-potencia')) {
-        this.avisos.push({
-          id: 'menos-potencia',
-          mensaje: `Ojo: el exponente solo afecta al ${arg.base.valor}, no al signo menos. Si quieres elevar el número negativo, escríbelo entre paréntesis: (−${arg.base.valor})${exponenteTexto(arg.exp)}.`,
-        })
+      const finBase = this.finBases.get(arg.id)
+      if (arg.tipo === 'pot' && arg.base.tipo === 'num' && finBase !== undefined) {
+        this.avisa(
+          'menos-potencia',
+          {
+            mensaje: `Ojo: el exponente solo afecta al ${arg.base.valor}, no al signo menos. Si quieres elevar el número negativo, escríbelo entre paréntesis: (−${arg.base.valor})${exponenteTexto(arg.exp)}.`,
+            pregunta: '¿Querías elevar el número negativo? Toca aquí:',
+          },
+          { abre: t.i, cierra: finBase, agrupar: arg.id },
+        )
       }
       return { tipo: 'neg', id: this.id(), arg }
     }
-    return this.potencia()
+    return this.potencia(agrupar)
   }
 
-  private potencia(): Nodo {
-    const base = this.primario()
-    if (this.mira()?.t === '^') {
-      this.pos++
-      if (!this.mira()) falla('sintaxis', 'Falta el exponente.')
-      this.entra()
-      const exp = this.unario()
-      this.sale()
-      return { tipo: 'pot', id: this.id(), base, exp }
+  private potencia(agrupar = true): Nodo {
+    const inicio = this.pos
+    const base = this.primario(agrupar)
+    if (this.mira()?.t !== '^') return base
+    const finBase = this.finLeido()
+    this.pos++
+    if (!this.mira()) falla('sintaxis', 'Falta el exponente.')
+    const inicioExp = this.pos
+    const finPrimerExp = this.finPrimerExponente()
+    this.entra()
+    const exp = this.unario(false)
+    this.sale()
+    const n: Nodo = { tipo: 'pot', id: this.id(), base, exp }
+    this.finBases.set(n.id, finBase)
+    if (exp.tipo === 'pot') {
+      // 2^3^2, no 2^{3^2}: con llaves ya se ve cuál es el exponente.
+      if (agrupar && finPrimerExp !== null) {
+        this.avisa(
+          'potencia-doble',
+          {
+            mensaje: 'Hay dos exponentes seguidos. Sin paréntesis, primero se calcula el de más arriba.',
+            pregunta: '¿Primero va la potencia de abajo? Toca aquí:',
+          },
+          { abre: this.toks[inicio].i, cierra: finPrimerExp, agrupar: exp.id },
+        )
+      }
+      if (this.ultimaPotencia?.fin === this.pos) this.ultimaPotencia = { ...this.ultimaPotencia, id: n.id }
+    } else if (esSimple(exp) && this.toks[this.pos - 1].t !== '}') {
+      this.ultimaPotencia = { id: n.id, inicioExp, fin: this.pos }
     }
-    return base
+    return n
+  }
+
+  /** En 2^3^2, dónde termina el 3. null si el exponente no es un número o una letra seguidos de otro ^. */
+  private finPrimerExponente(): number | null {
+    const t = this.mira()
+    return (t?.t === 'num' || t?.t === 'var') && this.mira(1)?.t === '^' ? t.f : null
   }
 
   /** Un grupo entre llaves de LaTeX, o un solo dígito/letra (\frac12). */
@@ -396,7 +524,7 @@ class Lector {
     return falla('sintaxis', 'A la fracción le falta el número de arriba o el de abajo.')
   }
 
-  private primario(): Nodo {
+  private primario(agrupar = true): Nodo {
     const t = this.toma()
     switch (t.t) {
       case 'num': {
@@ -404,9 +532,11 @@ class Lector {
         // 3/4 escrito entre dos números es una fracción: se agrupa antes que todo.
         const b = this.mira()
         const c = this.mira(1)
-        if (b?.t === '/' && c?.t === 'num' && this.mira(2)?.t !== '^') {
+        if (agrupar && b?.t === '/' && c?.t === 'num' && this.mira(2)?.t !== '^') {
           this.pos += 2
-          return { tipo: 'frac', id: this.id(), num: n, den: { tipo: 'num', id: this.id(), valor: c.v } }
+          const f: Nodo = { tipo: 'frac', id: this.id(), num: n, den: { tipo: 'num', id: this.id(), valor: c.v } }
+          this.divisores.set(f.id, this.pos - 1)
+          return f
         }
         return n
       }
@@ -465,6 +595,45 @@ function exponenteTexto(e: Nodo): string {
   return e.tipo === 'num' ? [...String(e.valor)].map((d) => SUPERINDICES[Number(d)]).join('') : ' elevado a la potencia'
 }
 
+/** Un número o una letra, con su signo: 4, −1, x. */
+function esSimple(n: Nodo): boolean {
+  return n.tipo === 'num' || n.tipo === 'var' || (n.tipo === 'neg' && esSimple(n.arg))
+}
+
+/** Lo último que se multiplica: en −3/4 y en 2 · 3/4 es la fracción 3/4. */
+function ultimoFactor(n: Nodo): Nodo {
+  while (n.tipo === 'neg' || n.tipo === 'producto') n = n.tipo === 'neg' ? n.arg : n.der
+  return n
+}
+
+/** Una división corta, como "3/4" o "6 ÷ 2", para nombrarla en el aviso. */
+function divisionCorta(n: Nodo): string | null {
+  if (n.tipo === 'frac') return esSimple(n.num) && esSimple(n.den) ? textoDe(n) : null
+  if (n.tipo === 'division') return esSimple(n.izq) && esSimple(n.der) ? textoDe(n) : null
+  return null
+}
+
+function textosDivision(n: Nodo) {
+  return {
+    mensaje: `Esta forma de escribir se presta a confusión. Aquí voy de izquierda a derecha: primero ${divisionCorta(n) ?? 'la división'}. Algunos libros y calculadoras lo leen distinto y les da otro resultado. Para que no haya duda, usa paréntesis.`,
+    pregunta: '¿Querías dividir entre todo lo que sigue? Toca aquí:',
+  }
+}
+
+function textosFraccion(frac: Nodo, der: Nodo, cuantos: number) {
+  const corta = divisionCorta(frac)
+  if (corta && der.tipo === 'var' && cuantos === 1) {
+    return {
+      mensaje: `Escribiste ${corta}${der.nombre} sin paréntesis. Lo leí como ${corta} por ${der.nombre}: la ${der.nombre} no está abajo en la fracción.`,
+      pregunta: `¿La ${der.nombre} va abajo? Toca aquí:`,
+    }
+  }
+  return {
+    mensaje: `Después de ${corta ?? 'la fracción'} hay una multiplicación sin signo. Lo leí como ${corta ?? 'la fracción'} por lo que sigue: eso no está abajo en la fracción.`,
+    pregunta: '¿Lo que sigue va abajo? Toca aquí:',
+  }
+}
+
 function quitaPar(n: Nodo): Nodo {
   return n.tipo === 'par' ? n.arg : n
 }
@@ -492,7 +661,7 @@ export function leerProblema(entrada: string): Lectura {
   try {
     const lector = new Lector(tokenizar(s), s)
     const ast = lector.problema()
-    return { ok: true, ast, avisos: lector.avisos }
+    return { ok: true, ast, avisos: lector.avisos() }
   } catch (e) {
     if (e instanceof Fallo) return { ok: false, error: e.error }
     return { ok: false, error: { tipo: 'sintaxis', mensaje: 'No pude leer el problema. Revisa que esté bien escrito.' } }
