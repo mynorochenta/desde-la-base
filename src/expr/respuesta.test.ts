@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { CASOS_REALES, alAzar, deGeneradores, deResolver, huella, resumir, teclado } from './respuesta.casos'
+import { revisarHuella } from '../pruebas/huella'
+import { CASOS_REALES, alAzar, deGeneradores, deResolver, lineasDe, resumir, teclado } from './respuesta.casos'
 import { leerRespuesta } from './respuesta'
 
 const valor = (s: string) => {
@@ -160,24 +161,25 @@ describe('leerRespuesta da lo mismo que el lector viejo', () => {
   })
 
   // Cada huella es "cantidad de entradas" y un resumen de cómo se leyó cada una.
-  it('todas las combinaciones del teclado de Aprender hasta 5 teclas', () => {
-    expect(huella(leerRespuesta, teclado())).toBe('402233 c323c0fd4ad87799')
+  // Los hashes por grupo están en src/pruebas/huellas/respuesta-*.txt.
+  it('todas las combinaciones del teclado de Aprender hasta 5 teclas', async () => {
+    expect(await revisarHuella('respuesta-teclado', lineasDe(leerRespuesta, teclado()))).toBe('402233 c323c0fd4ad87799')
   })
 
   // Cambió una vez, a propósito: 7 de estas entradas son números de 10 cifras o
   // más, que antes decían "No se entiende" y ahora dicen "demasiado grande".
-  it('textos al azar con teclas del teléfono y de la computadora', () => {
-    expect(huella(leerRespuesta, alAzar())).toBe('200000 70e1ccb4696302a2')
+  it('textos al azar con teclas del teléfono y de la computadora', async () => {
+    expect(await revisarHuella('respuesta-al-azar', lineasDe(leerRespuesta, alAzar()))).toBe('200000 70e1ccb4696302a2')
   })
 
   // Las entradas incluyen los errores de cada plantilla: al juntar las variantes
   // de los errores típicos hay más valores de error y la huella cambió. El
   // lector no cambió.
-  it('respuestas correctas y equivocadas de cada generador de Aprender', () => {
-    expect(huella(leerRespuesta, deGeneradores())).toBe('398103 c4a338ff3e099737')
+  it('respuestas correctas y equivocadas de cada generador de Aprender', async () => {
+    expect(await revisarHuella('respuesta-generadores', lineasDe(leerRespuesta, deGeneradores()))).toBe('398103 c4a338ff3e099737')
   })
 
-  it('respuestas de "Revisar mi respuesta" en Resolver', () => {
-    expect(huella(leerRespuesta, deResolver())).toBe('143126 26a0486c13ca5480')
+  it('respuestas de "Revisar mi respuesta" en Resolver', async () => {
+    expect(await revisarHuella('respuesta-resolver', lineasDe(leerRespuesta, deResolver()))).toBe('143126 26a0486c13ca5480')
   })
 })

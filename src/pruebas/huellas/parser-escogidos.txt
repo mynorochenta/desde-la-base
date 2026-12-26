@@ -1,0 +1,164 @@
+total	163 6e72b395ac2369a3
+1	1 c50a9e0d57062dd3	2x	→	2x
+2	1 4f9acb77812de1a3	xy	→	xy
+3	1 d3d0cab5afe3be37	ab	→	ab
+4	1 0a2679f7d486bd6b	x2	→	x2
+5	1 8b22822a6ec6e63c	2x3	→	2x3
+6	1 703fa5a71cbdf281	2(x+1)	→	2(x+1)
+7	1 2c2fe4813283143b	(x+1)(x-1)	→	(x+1)(x-1)
+8	1 f2a7fc2703cf3859	(x+1)2	→	(x+1)2
+9	1 d15fe75d529fb249	x(x+1)	→	x(x+1)
+10	1 943146f00f86ae9a	2·x	→	2·x
+11	1 3a57d8fc90506530	2×x	→	2×x
+12	1 526c6015aed50dd7	2*x	→	2*x
+13	1 c428a5f303f07a93	-2x	→	-2x
+14	1 c88fefc7ec2e0917	2 x	→	2 x
+15	1 851d9dbdf909b3a7	x y	→	x y
+16	1 418f2342f82bd5bc	1/2x	→	1/2x
+17	1 8ed0cfbe8ddd117a	1/(2x)	→	1/(2x)
+18	1 651e616f2065b3a1	(1/2)x	→	(1/2)x
+19	1 11192930095de418	1/2 x	→	1/2 x
+20	1 2cdbc81ad95ca37a	3/4x+1=7	→	3/4x+1=7
+21	1 62d84c56558fbf1a	3/4x + 1 = 7	→	3/4x + 1 = 7
+22	1 e6d086e15b5ecb6b	\frac{3}{4}x+1=7	→	\frac{3}{4}x+1=7
+23	1 637ce0e19dbb12bb	\frac{3}{4x+1}=7	→	\frac{3}{4x+1}=7
+24	1 c72f788fb2eed901	\frac{1}{2x}	→	\frac{1}{2x}
+25	1 2b0c902fea1eb571	\frac{1}{2}x	→	\frac{1}{2}x
+26	1 37a65a63eb75debd	6 ÷ 2(1 + 2)	→	6 ÷ 2(1 + 2)
+27	1 054145cd8efb97f1	6÷3/4	→	6÷3/4
+28	1 c7527307d26f876d	6 ÷ 3/4	→	6 ÷ 3/4
+29	1 e28ebcc86f343df2	1/2/3	→	1/2/3
+30	1 3e25863313b1091b	2/3^2	→	2/3^2
+31	1 3a15597713054679	x/2	→	x/2
+32	1 b44c0b3f86d6c179	2/x	→	2/x
+33	1 ab46104649e8b4c8	x/2x	→	x/2x
+34	1 21a16fe111ee2385	5x/2 = 3	→	5x/2 = 3
+35	1 4e6d8b463a141198	-x^2	→	-x^2
+36	1 64be6ba03fc3c056	(-x)^2	→	(-x)^2
+37	1 82e2610472a5d036	-3^2	→	-3^2
+38	1 edb4133085356a22	(-3)^2	→	(-3)^2
+39	1 40a958f92511ba4f	−3²	→	−3²
+40	1 ef288043a231c13f	(−3)²	→	(−3)²
+41	1 6fafdfa2220bc1ce	2^3^2	→	2^3^2
+42	1 e7cb3fbf3fd1ec8b	(2^3)^2	→	(2^3)^2
+43	1 41913d6cd8193bb2	2^{3^{2}}	→	2^{3^{2}}
+44	1 3b24a7184eeb8cdc	2^2	→	2^2
+45	1 e260bfbcacfbdfdc	x^-1	→	x^-1
+46	1 b6e4385861d7dcc6	x^{-1}	→	x^{-1}
+47	1 fa5a87125d34308a	x^(-1)	→	x^(-1)
+48	1 ea0982d5d52d60f3	x^{\left(-1\right)}	→	x^{\left(-1\right)}
+49	1 08e97a4a3eabba62	x^(1/2)	→	x^(1/2)
+50	1 d24db4d6b8bc1d62	x^{\left(\frac12\right)}	→	x^{\left(\frac12\right)}
+51	1 77e31ae14283510b	x^1/2	→	x^1/2
+52	1 0b298820d601bb2e	\frac{x^1}{2}	→	\frac{x^1}{2}
+53	1 44bf5305eae830e3	x^2+1	→	x^2+1
+54	1 f06386d7e6f959b5	x^2y	→	x^2y
+55	1 53af52eda550eb5b	x^{2}y	→	x^{2}y
+56	1 383c7bdada1bc12c	2^-2	→	2^-2
+57	1 f1f919a4a3614ef4	0^0	→	0^0
+58	1 a19e36985a5c3e58	0^-1	→	0^-1
+59	1 023434189d27ac2c	2^13	→	2^13
+60	1 2c9e3fe848775194	2^12	→	2^12
+61	1 82ddd820a78ac804	x^x	→	x^x
+62	1 49788f8d9df7f6ff	√x	→	√x
+63	1 73208dac2bef1298	√(x+1)	→	√(x+1)
+64	1 90a089adead19f01	√2x	→	√2x
+65	1 ca67526e9e4c1ba4	sqrt(x)	→	sqrt(x)
+66	1 a9ef2c265db67964	raiz(x)	→	raiz(x)
+67	1 16f7e8296289c06b	raiz(3, x)	→	raiz(3, x)
+68	1 c74cc5692e23f68b	\sqrt{x}	→	\sqrt{x}
+69	1 fcf75a5f15eb8111	\sqrt{\left(x\right)}	→	\sqrt{\left(x\right)}
+70	1 d6ebe0861be66306	\sqrt{\left(x+1\right)+2}	→	\sqrt{\left(x+1\right)+2}
+71	1 2a16376ef30d3552	\sqrt[3]{x}	→	\sqrt[3]{x}
+72	1 50dcc80d47ce0ac7	\sqrt2	→	\sqrt2
+73	1 cf6f906873263644	e^x	→	e^x
+74	1 0b3abda21b7944d2	e^{x}	→	e^{x}
+75	1 fe69111df10fa3cd	e^{x+1}	→	e^{x+1}
+76	1 d0ea109f4d5b1a43	e^{\left(x+1\right)}	→	e^{\left(x+1\right)}
+77	1 06112a47ec853aaf	2i	→	2i
+78	1 2f84d4762a0ab8a4	i^2	→	i^2
+79	1 6ff09ce9ae3ff197	ei	→	ei
+80	1 790578f7f3a664bd	ab+ba	→	ab+ba
+81	1 76775c65a6b3e1af	\sin\left(x\right)	→	\sin\left(x\right)
+82	1 ef8d0a2ee66c2004	sin(x)	→	sin(x)
+83	1 e377ead54c502c69	sen x	→	sen x
+84	1 9b084adfdb89a23f	\pi r^2	→	\pi r^2
+85	1 13470867f6b948a3	pi	→	pi
+86	1 3ed9dd36a44679aa	ln x	→	ln x
+87	1 50fc5ab437b1e336	log(2)	→	log(2)
+88	1 d927b8499e6ff9c1	\exponentialE	→	\exponentialE
+89	1 d3e68ecd8d276ac9	\imaginaryI	→	\imaginaryI
+90	1 c75b86b04219142e	\mathrm{e}	→	\mathrm{e}
+91	1 2022fd8fb0e65c45	|x-3|	→	|x-3|
+92	1 26f7cc03d1cf6b87	|x|	→	|x|
+93	1 adfe3822c93b0ba8	\left|x\right|	→	\left|x\right|
+94	1 3bca003d74e65825	x<=3	→	x<=3
+95	1 69fbaab006ed90ee	x\le3	→	x\le3
+96	1 51aa2a0c0a9783c8	x < 3	→	x < 3
+97	1 34d67c0099985638	x > 3	→	x > 3
+98	1 d7fc7840e7978768	x ≥ 3	→	x ≥ 3
+99	1 d58c524d622590f3	1 1/2	→	1 1/2
+100	1 b6eecb6784f040d9	1 1/2 + 1	→	1 1/2 + 1
+101	1 b8e63bec9db09d32	2 + 1 1/2	→	2 + 1 1/2
+102	1 9aa04a881fd50f56	1\frac{1}{2}	→	1\frac{1}{2}
+103	1 d3dedfce6a3894da	\mixto{1}{1}{2}	→	\mixto{1}{1}{2}
+104	1 802eba11ff63317f	\mixto{1}{3}{2}	→	\mixto{1}{3}{2}
+105	1 03c8b42fbd8719bf	0.5x	→	0.5x
+106	1 d4f18a29a282bbe5	0,5	→	0,5
+107	1 ed218681af7c932b	.5	→	.5
+108	1 7b5a4927386c07d7	1.5 + 2	→	1.5 + 2
+109	1 07d828937a6ac147	x = 3	→	x = 3
+110	1 4576bb8e03aff746	2x - 1 = 8x + 11	→	2x - 1 = 8x + 11
+111	1 31cebd108149e292	3(x + 2) = 2x - 5	→	3(x + 2) = 2x - 5
+112	1 3dc3bb70ddc55d78	x/3 + 1/2 = 2	→	x/3 + 1/2 = 2
+113	1 9a7d2555f819e305	x^2 = 4	→	x^2 = 4
+114	1 d942bcefbfbf7b57	x·x = 4	→	x·x = 4
+115	1 25fc78dc34ce4df8	1/x = 2	→	1/x = 2
+116	1 eef42248c23a2404	x + y = 3	→	x + y = 3
+117	1 08bc92ade4c9b91d	2^x = 8	→	2^x = 8
+118	1 e4be933deb42ef47	0 = 5	→	0 = 5
+119	1 e84045613516de5f	x = x	→	x = x
+120	1 5a05ccf728148cd3	3 = 3	→	3 = 3
+121	1 5b197b4bdc4e3405	x = = 3	→	x = = 3
+122	1 031b76ec0b972754	= 3	→	= 3
+123	1 dc2246ef428b6a9b	x =	→	x =
+124	1 fc424a310991afd9		→	
+125	1 e9f0226b3a5ea46d	 	→	 
+126	1 6b2ad2ec5b6547ac	(	→	(
+127	1 353cc267116bed41	)	→	)
+128	1 81c6d3f0d2465518	()	→	()
+129	1 eec643dfbced281f	(3	→	(3
+130	1 bd12782e133abb6e	3)	→	3)
+131	1 220551a776906d4f	3+	→	3+
+132	1 9f11e1b90cd9e337	+	→	+
+133	1 4ba2479b3b4e4a79	-	→	-
+134	1 bb40637f7a7ceec7	--3	→	--3
+135	1 8fe008160733a994	-(-3)	→	-(-3)
+136	1 553e63618bc1594b	3 4	→	3 4
+137	1 3ebdf64ec9bf6a3a	3 + + 4	→	3 + + 4
+138	1 40742018e5a0121c	3 · · 4	→	3 · · 4
+139	1 fe8a42acd0f0f936	\frac{}{}	→	\frac{}{}
+140	1 3a4d0d27bf3d257b	\frac{1}{}	→	\frac{1}{}
+141	1 e48f1df8f8a6f95c	\left(3\right	→	\left(3\right
+142	1 a337eb67c201f4ab	{3	→	{3
+143	1 a36c6bbae86f9362	3}	→	3}
+144	1 ab06abfdb5214e77	\placeholder{}	→	\placeholder{}
+145	1 4e6f8687be2568ed	\foo	→	\foo
+146	1 e7ce2e0799e1af49	\\	→	\\
+147	1 01a62b40646d039a	<script>alert(1)</script>	→	<script>alert(1)</script>
+148	1 749aaf1184a3c5a7	<b>3</b>	→	<b>3</b>
+149	1 93fa2102466d1300	&amp;	→	&amp;
+150	1 611d3e7a1989747e	"3"	→	"3"
+151	1 a1a8cdc16bbd4ecb	'3'	→	'3'
+152	1 8df085aa152d2af8	3;4	→	3;4
+153	1 745873cb49b91c3f	3,4	→	3,4
+154	1 40c1c9c5a437e34f	3:4	→	3:4
+155	1 a4145b433b2ec0bb	%	→	%
+156	1 15b0ca54177ceb98	3%	→	3%
+157	1 404469675a4e8933	#	→	#
+158	1 c6e595df0e650c0b	@	→	@
+159	1 cab2e7784f4e5e70	1e5	→	1e5
+160	1 9847b235968e8639	١٢	→	١٢
+161	1 78f471e7f8095c13	３	→	３
+162	1 3a929d77df796157	9999999999	→	9999999999
+163	1 db6577c31062a7d5	999999999 + 1	→	999999999 + 1

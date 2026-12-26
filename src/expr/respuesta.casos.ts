@@ -6,6 +6,7 @@ import { motor as aritmetica } from '../motores/aritmetica/motor'
 import { motor as ecuacion } from '../motores/ecuacion-lineal/motor'
 import { leerProblema } from './parse'
 import type { LecturaRespuesta } from './respuesta'
+import type { Linea } from '../pruebas/huella'
 
 /**
  * Entradas para las pruebas del lector de respuestas (solo pruebas).
@@ -23,23 +24,9 @@ export function resumir(leer: (s: string) => LecturaRespuesta, s: string): strin
   }
 }
 
-/** Huella de cómo se leen muchas entradas: si una sola cambia, cambia la huella. */
-export function huella(leer: (s: string) => LecturaRespuesta, entradas: Iterable<string>): string {
-  // Dos hashes FNV-1a de 32 bits con semillas distintas: alcanza para notar cualquier cambio.
-  let a = 0x811c9dc5
-  let b = 0x01000193
-  let n = 0
-  for (const s of entradas) {
-    const linea = `${s}\u0000${resumir(leer, s)}\u0001`
-    for (let i = 0; i < linea.length; i++) {
-      const c = linea.charCodeAt(i)
-      a = Math.imul(a ^ c, 0x01000193)
-      b = Math.imul(b ^ c, 0x5bd1e995)
-    }
-    n++
-  }
-  const hex = (x: number) => (x >>> 0).toString(16).padStart(8, '0')
-  return `${n} ${hex(a)}${hex(b)}`
+/** Cada entrada con lo que se leyó, como líneas de una huella. */
+export function* lineasDe(leer: (s: string) => LecturaRespuesta, entradas: Iterable<string>): Generator<Linea> {
+  for (const s of entradas) yield [s, resumir(leer, s)]
 }
 
 /** Casos que escriben usuarios reales. */

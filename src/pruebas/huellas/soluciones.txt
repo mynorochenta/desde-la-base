@@ -1,0 +1,62 @@
+total	60522 548e3d86010be0ee
+1	1000 a8ab7362dc355cdc	3/4 + 5/6	→	@ecuacion-lineal:17:2x - 1 = 8x + 11 paso 3
+2	1000 ade14a3244cefc16	@ecuacion-lineal:18:2x - 1 = 8x + 11	→	@aritmetica:25:-4 + 6
+3	1000 0a6be02618d1abb2	@aritmetica:25:-4 + 6 paso 1	→	@aritmetica:3:1/5 + 2/5 paso 1
+4	1000 3b6cc499a8f73fa9	@aritmetica:3:1/5 + 2/5 paso 2	→	@aritmetica:20:2^-3
+5	1000 56bba2935cabafc7	@aritmetica:20:2^-3 paso 1	→	(-3) \cdot (-2)
+6	1000 c07a5ac456dbc6c6	(-3) \cdot (-2) paso 1	→	-\frac{28}{32}
+7	1000 aadf432d6136a79d	-\frac{28}{32} paso 1	→	(-4)^{0} paso 1
+8	1000 0b803eea67f017c6	(-18)^{0}	→	(3 + 9) · 10 · 5 paso 3
+9	1000 5c00eae9d1d902f7	(-3) - -3^2 - (-1)	→	7/7 - 6 - 1
+10	1000 73905fce6c5c455a	7/7 - 6 - 1 paso 1	→	1 + (7 + 1) + -1^2 + 5/9
+11	1000 77e5af2cd91ff89a	1 + (7 + 1) + -1^2 + 5/9 paso 1	→	-1^2 ÷ 8 - (-4 - 8) + 12 paso 8
+12	1000 6c84de7ea15ae2b6	7/8 + (7 - 5)	→	12 ÷ -5^2 - 1 paso 3
+13	1000 7cc0b135cce188dd	12 ÷ -5^2 - 1 paso 4	→	(-1)^3 ÷ 8/6 - 1 + (-4)^3
+14	1000 6f59fc8fa6c3de1f	(-1)^3 ÷ 8/6 - 1 + (-4)^3 paso 1	→	7 + -1^2 + 1/6 ÷ 0 paso 2
+15	1000 f1d25972df64be38	6 - -2^2 + (-2)^0	→	10 · 10 - -1^2 + 6 paso 3
+16	1000 7e7b1bbd2fd8fc07	10 · 10 - -1^2 + 6 paso 4	→	-1^2 + 4^-2 paso 3
+17	1000 2dbd771361567509	-1^2 + 4^-2 paso 4	→	(-4) + 4^2 - 2^-1 - (-4 - 5) paso 1
+18	1000 820aadafa9e06627	(-4) + 4^2 - 2^-1 - (-4 - 5) paso 2	→	(1 - 3) + -3^2 · (7 - 6) + (-3)^0 paso 8
+19	1000 caf634d1b07288eb	(7 + 2) + (-6) · 3/2 + 8	→	(-2) - (-8) paso 2
+20	1000 b3035b922ca11d3c	11 - 8/6 + 12	→	(0 - 2) + 3 · 11 - 3 paso 2
+21	1000 29d21d162325fc00	(0 - 2) + 3 · 11 - 3 paso 3	→	5^3 - (2 - 4) paso 3
+22	1000 fd9ffc7fb0b466f7	5^3 - (2 - 4) paso 4	→	x/2 + 1/2 = 3
+23	1000 9e2b6bad484a9cbf	x/2 + 1/2 = 3 paso 1	→	-x + 15 = 1/4x - 2 paso 4
+24	1000 5d4b31be3a8fc27c	-x + 15 = 1/4x - 2 paso 5	→	x - 13 = x - 2 paso 2
+25	1000 a6bb77af0688a92f	x - 13 = x - 2 paso 3	→	2(x - 6) = 4x + 11
+26	1000 bf21091621b77572	2(x - 6) = 4x + 11 paso 1	→	-8x - 15 = -14 paso 1
+27	1000 dc5baf001c5417a8	-8x - 15 = -14 paso 2	→	55~
+28	1000 55d60791e30dea9f	 x	→	y\frac{1}{2}³
+29	1000 43dbac1c847f0cc4	−x\frac{1}{2}i	→	\frac{1}{2}×2
+30	1000 7e331d21a5ba8743	\frac{1}{2}×2 paso 1	→	7\cdot27−100 paso 2
+31	1000 c0b26906594e4efc	43ab\frac{1}{2}\frac{1}{2}	→	\left(5ay\cdot8x\right)
+32	1000 81ccd9ea9214293c	-y=7\div9x	→	y^{a+5x}
+33	1000 4e08e041839a3b3b	-ay-0\cdot\left(5\right)\div-a	→	-8\div12-y=6
+34	1000 720580f7283e38ff	-8\div12-y=6 paso 1	→	-y+\left(a\right)=-y\cdot4
+35	1000 378c951da741ea63	2-7x	→	3x+0y-11+\frac{y}{y}+\left(3\right)
+36	1000 5757a141d4546cb1	x^{2-6+\frac{a}{6x}}=x	→	\left(2x\right)+\frac{4}{x}\frac{x}{a}\cdot\left(y\right)
+37	1000 83b64268b31b9904	\frac{-4x+6+a}{6-xx^{y}}	→	--x+0^{0\div5x}=\frac{y}{9x}
+38	1000 e9b01a8f4d2fd04d	\left(12\right)-7^{y}-\left(x\right)\div\left(a\right)	→	a^{\left(x\right)}-0-y-x-6
+39	1000 02abee50b17517f4	10\div6+\left(x\right)-6^{3x}	→	\frac{a}{y}x\div9x
+40	1000 06483270916dd808	\left(5x^{\frac{8}{x}}\right)	→	4^{8} paso 1
+41	1000 548057691dbe1dcf	9^{\left(a\right)}=-5-0	→	\frac{x}{x}\cdot7y
+42	1000 90e3182b7d6250f5	11-a=a	→	3x+x\cdot8^{2}\left(\frac{5}{a}\right)
+43	1000 9b24a5f7de4f15df	5^{x+y+10\cdot5x}	→	a-10+ya=a
+44	1000 8547ddc7f01bc17d	-0+7x+\left(4\cdot9\right)=-x	→	3x-10=\left(4\right)+7x+6 paso 4
+45	1000 9dbbe353ebfa7969	3x-10=\left(4\right)+7x+6 paso 5	→	\frac{7}{0}
+46	1000 dec7cb263c47d1c2	\frac{7}{0} paso 1	→	8x+10\left(9\right)=4 paso 1
+47	1000 f7a9f4748ce77b6c	8x+10\left(9\right)=4 paso 2	→	-2x\cdot2x-aa
+48	1000 9970e5c9a83688f7	\left(\frac{a}{4}\right)\left(x\right)\cdot\left(y\right)	→	y^{1-y}
+49	1000 0d5086100eebbe40	\frac{4+y}{a+7x}\frac{1^{10}}{8\div1}	→	\left(4x\right)=-5x-x
+50	1000 563e53aab9741690	\left(4x\right)=-5x-x paso 1	→	4x+0
+51	1000 02817dff025726e7	x^{\frac{11}{x}}	→	4x+2x
+52	1000 f5fb675a89263a8c	65=x^{x}	→	\left(3\right)-3=4x paso 1
+53	1000 310a2683dd47489b	\left(3\right)-3=4x paso 2	→	a-y-5-y=x
+54	1000 e9f5057bcaa76f6b	\frac{\frac{y}{5}}{6x-y}	→	\left(5x-9+ax\right)
+55	1000 db6704101eb03cb2	10-x--7	→	9-6x
+56	1000 d7862e643e87ed18	117=-6+a-7x	→	\left(y+12\left(y\right)\right)
+57	1000 f05030ea7159e168	2x^{7-x}+12\cdot9x-\left(8\right)	→	x-1+\frac{2x}{x}=4+y
+58	1000 c109999d618f2c8d	\left(57x\right)y-3-x^{4}	→	3x+6-a+a
+59	1000 52c6e770cd1fe036	\left(6\right)\div4+12=x	→	6x+y+a+ay^{y+3x}
+60	1000 b84a854773a8509b	7x+y+-y\cdot\frac{9}{x}12\div6=5x	→	\left(5\right)\div0-y
+61	522 b660da47b8b0a78f	1\cdot8x-6-x	→	y^{-y+a+a}

@@ -1,0 +1,168 @@
+total	166280 a8760e9870ccbf60
+1	1000 68cb670c15987f94	2x	→	\frac{1}{3} \cdot \frac{2}{7}
+2	1000 8177e5041037adca	\frac{2}{7} \cdot \frac{2}{3}	→	1 - 12 · (-9)
+3	1000 73ac757deb20a71f	10 - -6^2	→	9/7 + 9 · 2
+4	1000 e5c0ca2d1270a795	0 ÷ -1^2 + 3 - (-6)	→	7 + 10 + 2/7
+5	1000 8199a00a1c463fe6	-1^2 + 8 - (-6 - 4) - -2^2	→	x/4 + 4/2 = 7
+6	1000 f7b01cb84995c7be	2/2x + 13 = -5	→	*\frac{1}{2}\le²\left(}
+7	1000 7f0395e6280a9ed6	\pi0 \pi1001	→	-sin
+8	1000 5153549f650a8dff	×\le2−	→	\,9
+9	1000 8b05ae6ad02aa728	.i,\cdot	→	0)
+10	1000 ea11b4825d95d614	\piy+\cdot	→	3a³010012\left(|x
+11	1000 066cb7eab03418b0	\times,<7\times	→	\frac\div}/<√-\,^3
+12	1000 ced7ff0b94822e3f	\right),	→	×/\right){\div)a~×)
+13	1000 1d410d95d74c7133	9.*\left(\sqrt=(sin,	→	-\mixto{1}{1}{2},\left(÷\left(
+14	1000 b69e6b6b5ef4b8cf	|*2)	→	^{\frac÷((\left(/\times
+15	1000 552e9c637c6b8d61	121.5√9|\frac{1}{2}51{	→	\pi4sinab{iex²
+16	1000 bfa377deb0adecc2	*1\times−\frac\cdot	→	\le{·sinx|³
+17	1000 5462b71bfc6c97b3	)÷|~\cdot\right)|sin÷	→	x\,}}\left(|*+
+18	1000 ce5f611ecb194eb4	\,5sqrt³\frac{1}{2}2\sqrt\left(=2	→	)³ab100\frac4)-)
+19	1000 7a83d9452695a3c7	,·5\mixto{1}{1}{2}:/(	→	e\timessqrt9\cdot \left(^+
+20	1000 2821466353314895	 \right)1004~^\pi\right)(5	→	\pi^(){\sqrt\mixto{1}{1}{2}i
+21	1000 038a9561e10aba61	12\left(ysqrt/}:120100	→	<|²
+22	1000 13283b1cc8c2dde4	,³√(3,−\divx	→	/ *5i÷(\frac
+23	1000 61e744b20b2a9378	)−{−||*	→	({)a.
+24	1000 6ae947d468733aec	\cdot/√sin\times-	→	\sqrt{√
+25	1000 bd2aedddb7437caf	ab\sqrt100\div÷100	→	\cdot{}ab\right)\right)+\div-i
+26	1000 6b75efe29ccbac2a	\times .sqrt^	→	=)~sqrt~²/×
+27	1000 dc2fb824544d3368	\timesx+\,~*	→	-:\times\frac{1}{2}²\pi
+28	1000 e93f078e271fe0b2	0)\times\right)x0\frac	→	^·\times1ab{)
+29	1000 7cd7922467aa9a5a	\mixto{1}{1}{2}i/^-÷+5	→	5sin12(\cdot\cdot(
+30	1000 fff62c7985273e13	\,\pi\times5x\div)^	→	/7\pi\cdotx<
+31	1000 5315fe4794bef679	x^\times\divab	→	1.5(x\pi.-a
+32	1000 73f5e2605ebed820	<9\cdot 	→	\right)\sqrt\frac{
+33	1000 4d0e5467c4409a0d	}×i| \div^4	→	\times*/y\frac·\le\left(\cdot 
+34	1000 81629401ce1f1b25	\cdot\times	→	x=*×\le~
+35	1000 e850a362c05c8750	 \left(·*	→	sqrt*+·× sqrtx1\frac
+36	1000 a76e1a4941d84129	100\sqrt.	→	(sin\times(²×sqrt(12
+37	1000 a3b5efdff09639fb	\sqrt=/\divsin	→	100*) ,x2
+38	1000 f7750232e9cd7da0	=−x2(	→	÷^÷×}\frac
+39	1000 e7c94f93da802661	^)~a\left(e:²7\sqrt	→	÷5×.
+40	1000 928c5dd7e6d03d7f	sqrtsqrt×^1.5²^12(x	→	 e100a12\times1
+41	1000 74fc615ef1987ffe	<9²\mixto{1}{1}{2}	→	/\right)|~:yy
+42	1000 b55cf02d7ad8653f	~x= 	→	y\div×/)4\mixto{1}{1}{2}*÷2
+43	1000 7387e94df6510809	(12÷\frac{1}{2}\times^\le\pi³*	→	=\left(1004\pi\,\cdot×100
+44	1000 e0629bfb482c9bfd	 ²)	→	0³100100e\pi12\times^}
+45	1000 b090da0c46617f3a	~1012=÷}x	→	ab:+sqrt1(
+46	1000 7274bf6a749dea60	3-00)(	→	(/\times\frac{1}{2}3/|\,
+47	1000 fa78955cb909103e	÷√{·\times÷1\cdot	→	<\left(5\times
+48	1000 55f69c175914c7a1	{x/-x)	→	a^×( ³4\sqrt
+49	1000 78625c8f50a7b96f	|sqrt\times=)| 	→	100=702i0
+50	1000 3536940e31049a7a	x\mixto{1}{1}{2}x	→	--\times÷4(^\divex
+51	1000 2b5bf4c588f3558f	\cdot√{	→	x|,1\div
+52	1000 0b723503a8ff4193	5)*\mixto{1}{1}{2}(.a)x	→	\right)\frac{1}{2}·\cdot
+53	1000 6ea9f523c3ac2c01	\mixto{1}{1}{2}-(=}	→	 |\sqrt÷\times−^~,5
+54	1000 d6ea300e46e0a996	\frac-\times)-a-12x	→	22\left(
+55	1000 450886b88ff0e2d2	ab|	→	<12\pi|1:<
+56	1000 b5b21a85e085c70f	/e100x	→	)2x100
+57	1000 1a9eea29ac88de65	\frac0e0\sqrt1.5x0\cdot9	→	7\frac{y}9:×
+58	1000 3c530a0e915b67da	^1.5³5	→	\pi19³×/\mixto{1}{1}{2}12\div
+59	1000 ee6e1879e2040e4d	)\cdot))*	→	<*510010091<\timesab
+60	1000 6c2e99f4e53222aa	\div4ab 1	→	\cdot912\frac{1}{2}·|\,5\mixto{1}{1}{2}
+61	1000 f78565c4f53d22e4	 < 	→	\sqrt\frac{1}{2}\mixto{1}{1}{2}x(4y7
+62	1000 b9cbb6ae429227aa	^{1.5\frac{1}{2}\pi/.	→	+\,,^ 
+63	1000 fd24bb958da3326b	a−sin/²79 ³	→	\frac--4\times\right)
+64	1000 7e09ff12fa728dec	:1sin,3	→	\le}0×2²4
+65	1000 bfcc1e1e52e90524	{:\mixto{1}{1}{2}*\left(9	→	÷/2
+66	1000 073f9e052cca7c3f	÷)÷9	→	~×x1.5\times*\div()^
+67	1000 544d26e6cb54f4c2	×:0−\left(	→	 /12
+68	1000 a18ce05f26dc647f	7−<	→	+<\mixto{1}{1}{2}\sqrt.
+69	1000 37fb7dc37dbfdbd7	\frac²},-	→	\sqrt^*a12−1\left(x
+70	1000 68d16cba15b62d1e	4a³,07^\div/	→	\left(1ab
+71	1000 43629b0533698373	sqrt(7	→	y12−\frac{1}{2}\mixto{1}{1}{2}x) \times3
+72	1000 bac5feafe4ed340f	(\left(12ab}~\left(	→	^sqrtx
+73	1000 fae2b537b4c81041	\sqrt<,*^	→	²1.51.5-:²ab
+74	1000 12a913e7fc875db1	\cdot),..×59\div	→	 }√y7*
+75	1000 d4fef52de5f88c59	\cdot\le01.5	→	√0a2100x\pix
+76	1000 86abead4a2ef7d62	 <5*	→	^1/i\sqrt
+77	1000 ed60b668f7826506	\div÷\right)1.5\div/99}\times	→	.)-\sqrt
+78	1000 82290852e1bdb7b6	³a\frac\,\,4}9^\mixto{1}{1}{2}	→	12√/\right)\div
+79	1000 f4d30ceec7a1c414	^.()\le\pi²*\times	→	\le~\lesqrtx100
+80	1000 84d72530cada7d3e	3√100	→	(sqrt)9/\left(-×+
+81	1000 8e52cd33b9f88a6b	-³\lee÷7	→	9\sqrt×a(\fracy
+82	1000 7f28ad6987dfa5a3	:}^\,.x	→	ab\div-x^0
+83	1000 da8af30444f02d7e	ab÷100) {\frac	→	 0e}0\times/:
+84	1000 d0f48a042b25bd78	/{512x√x	→	}100*−
+85	1000 f2476f5881f4353c	) ²1007\cdot	→	×(+{(e)=
+86	1000 7825113b3f229b03	/7}<sin	→	^e9=12\pi
+87	1000 7c12cdd0ba46bc5a	}²<−\le100\cdot	→	\div-54\mixto{1}{1}{2}
+88	1000 20db77a6e72a28fc	.=\le00.x²1.5 	→	y÷y(=^\le4(|
+89	1000 0025a59b47d95537	12× 100x²4	→	=\frac{1}{2}7\le\frac{1}{2}1.5~)
+90	1000 97caf04e5b9d57c0	\pi45 a\cdot),³|	→	5 ()1x
+91	1000 3d35946de543fa15	siny|9	→	2−\frac{1}{2}\,\sqrt2<\div
+92	1000 6943ce34619fc744	12\frac{1}{2}12	→	~\,×},÷²\sqrt
+93	1000 0b3e751b9ac7d859	·23e×	→	<\times√/
+94	1000 4cd7588d5d20fd3b	=+×\sqrt+=	→	√²~.\div
+95	1000 3774574ceb1faa8c	1.5+7	→	\timesy *a}^
+96	1000 6032f8525ce0eff6	+/x³\pi	→	5\lea7)^·a
+97	1000 64b6250071d2fa46	(9\mixto{1}{1}{2}*51\mixto{1}{1}{2}	→	,i^×(
+98	1000 91dccf2135df509b	\left(√/{\times-100·\frac³	→	x·−\frac{1}{2}−×sqrt1.54
+99	1000 8580c04c8219629a	4/:(−=1.5÷	→	√\cdot:0\pi^12\mixto{1}{1}{2}3
+100	1000 c957c03e1e0eb614	|1/4(}\left(	→	\pi\frac{1}{2}²
+101	1000 277de5c7fa75bb8b	−\mixto{1}{1}{2}91\right)x 	→	\pi^\mixto{1}{1}{2}0\times
+102	1000 4cf65a2fcc56b5dd	  \frac:/	→	(\right)²<090<{
+103	1000 fee0b5d57c60f921	1 )	→	5.· <1<
+104	1000 0823a4b6698cb4c6	*/.	→	·^\fracsqrt1abe
+105	1000 46505ccdb9c5dc63	\le\left(\le	→	4^<(^12\,y
+106	1000 bcdadfb2f16551c8	*23{/	→	*\right)÷\pi:
+107	1000 deabeca0a9498404	xa2xe1.5÷5<,	→	xa)³)
+108	1000 2c7e79f62ff54010	51aba\sqrt	→	100.i*
+109	1000 55ed876b490a7d23	e×.	→	~03x
+110	1000 fcacb3fadb725abc	\right)9×+9(\times\pi^	→	=12/x\sqrt<²100
+111	1000 4b0a42989c7f2e3a	\pi(\right)÷2)a\frace	→	|*0sin:3\mixto{1}{1}{2}a
+112	1000 913d172bf9becd35	+\le3	→	sin1/×<−/0
+113	1000 cc45b87f27ab1fd7	\div012	→	=√−\times
+114	1000 4e061e40464056de	xy√^(5	→	7|^|
+115	1000 b55db823133381dd	7=+sqrt25=-4	→	·x+)\,
+116	1000 44cbef4463f6f4e8	100|sin\mixto{1}{1}{2}~	→	y)2|47−
+117	1000 155cf65e5a2467e2	^4:\div~9sqrt	→	y\mixto{1}{1}{2}−
+118	1000 8c1a0649c67fa341	÷|i	→	:i1×
+119	1000 e7b3386328e59f93	-\pi\lesqrt	→	5)\timesab\le~,\cdot³
+120	1000 0c8c89ce502b6a6a	÷\frac:|x=^|\div	→	12\frac{1}{2}12-)
+121	1000 22ee71298238e0d9	 )÷\left(a2	→	 sqrt÷ ,}3{
+122	1000 ad8f7c8416179090	\mixto{1}{1}{2}\le5~^,2sin:1.5	→	1.5/0 ×.\frac{1}{2}12)^
+123	1000 ebbd919aff6b2bdc	x\timessinsin	→	ex9==i
+124	1000 c664c16fc50d91bb	x+)	→	√i:12*a/×
+125	1000 bf3e8539dab01f7b	4=e	→	:.x++3,.×^
+126	1000 e37a81ffd2913707	^\left(\mixto{1}{1}{2}\mixto{1}{1}{2}|sin	→	\mixto{1}{1}{2}+2\le0y\mixto{1}{1}{2}(−a
+127	1000 f1d1912def2272eb	4sqrty	→	4 a
+128	1000 247c635c9670ce02	·|\frac /5·\frac{1}{2}(	→	3\cdotx+4\cdot3=-9
+129	1000 47a953792a92ec73	\left(y\right)	→	-4xa^{a}
+130	1000 d5c1cae8508d433e	-7x9x+11	→	a\div8x=7
+131	1000 9895676bbb3e7665	4-a\diva\cdotx+\frac{y}{4}+-y	→	5x+y-6+5-y^{a}\cdot1010
+132	1000 dd0228fca7471824	11+2=8	→	\left(a+y\right)
+133	1000 eac4ec053e5fc00b	9+8=9x	→	\frac{y-x+x-7}{2x^{a^{5}}}
+134	1000 d327b406192eadce	6-10	→	-7+0-5x\cdoty\divy-\left(7x\right)=a-4
+135	1000 8cc7d0417c131429	\left(12\cdotyx\divx\right)=4	→	x\cdoty\cdot-4+\left(2\right)\cdot610=a\cdoty
+136	1000 d210d39927cf6853	8x\div0	→	6^{11\div10}+\frac{11}{y}+-y
+137	1000 cf4b19ad4e315b8b	-\frac{6x10}{x\cdot8}=y^{4}	→	x\cdotx=2^{x}
+138	1000 5568dd7e1c298a5c	10+1=x-2	→	\left(-a-12\right)
+139	1000 ca62a27bb1e7d1ad	\frac{x}{12}\cdot-a	→	\left(11+2x\right)
+140	1000 4498b114bafe3b6c	\frac{y^{5x^{12}}}{-a7}	→	\frac{a}{x}+\left(8x\right)=y^{x}-11+0
+141	1000 e429dbad04dfccf7	1\diva2\cdot0\div\frac{x-8x}{9x\cdot0}=x-y	→	6x^{8x}
+142	1000 5a1937ae1bac216a	y+958	→	8^{a^{x}}-y\cdota+\left(0\right)
+143	1000 c1415653f23526d5	5-a+\frac{3}{a}a^{x-1}	→	x\div7\cdoty-9x\div\frac{a}{a}\div-y
+144	1000 89bcc1ab2cc628c1	3^{x}-\left(10\right)=x	→	86xy-y2+11\cdot\frac{5}{4x}
+145	1000 9fec0d8bc4ccdba7	49=x\cdot3x\div\left(1\right)	→	a+7\div\frac{a}{7x}-ya\div-x
+146	1000 237e4b3002677124	y^{x}=y^{y}	→	9x+a\cdoty^{x}
+147	1000 cca7509ff6cbb139	-5x\divx\left(-1\right)	→	x-2ay
+148	1000 d7c3e9576a6235b7	4\div5x-y-3	→	1\cdotx\cdota0
+149	1000 faedd24d40829ce5	2y=117x	→	\frac{10\cdot9x\frac{y}{5x}}{2^{\frac{y}{3x}}}=5x
+150	1000 75b7aedf9e02c909	\frac{0}{9}-y+2-6^{1}	→	\frac{y}{12}+3x\div4x\cdot\frac{yx}{2+a}
+151	1000 a0c172678fc6b2ef	7x\cdota=7x\div5x	→	\left(4\right)=\frac{a+12}{8x+a}
+152	1000 aac78c11f1c4280b	9-x\cdota-x\div7\divy-a+9	→	x\divx\cdot5y-7-11-a^{y}
+153	1000 75e7c25dadd63e0d	8x\divy+-x	→	y^{x\divx}
+154	1000 a7ea241592102dad	5+7x+8\cdotx	→	3^{10}\cdot\frac{y}{7}
+155	1000 652f5234cabf668e	--3x\div9x	→	6x^{-8x}+0+9\diva\cdot7x=0\cdotx
+156	1000 6149c7efa71348c5	a\diva\cdotx+3=x0	→	5x^{1\cdot2}=x
+157	1000 ab4851e003b49326	6+6=y11	→	4^{a+a-a-1}
+158	1000 3e830cec7d678c28	7\cdot10	→	\frac{x^{5x}}{\left(y\right)}=a
+159	1000 94cd60644991c538	-\frac{-2}{8x\cdoty}	→	y+7=9x
+160	1000 0a30b7487e17fe3c	--\left(y\right)	→	8\cdota\div6xa=-6\cdota9x
+161	1000 615b0dae273645f6	\frac{\frac{-7}{010}}{4\div12x+y}	→	1x8\divx
+162	1000 687e4380be33d4c0	\frac{10}{8}\cdotx+x+\left(10+a\right)=9x	→	-3x=4x\divx\div8y
+163	1000 ce5c72a8e26805d4	9\cdot9+3\diva	→	5x+y\cdota-2=\frac{0\div10}{a+y}
+164	1000 aea9732f70265d59	a^{7x^{a\cdoty}}=9	→	4-a-y^{3x}
+165	1000 33a00ba94a018c23	6x-1+y^{a}-05x\frac{y}{10}=\left(y\right)	→	2+x=9\cdota+x^{5}
+166	1000 9d909995b3cc5679	a^{\frac{a}{8}}y+2-6	→	\frac{11}{9}-\frac{a}{5}\frac{x}{1}+0+4=5x
+167	280 d713c9ae3409e66a	2x+x\div12+y\divx+a\cdot9\cdot2	→	y^{-y+a+a}
