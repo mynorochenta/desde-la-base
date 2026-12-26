@@ -17,6 +17,16 @@ export const macros = {
   mixto: { args: 3, def: '#1\\frac{#2}{#3}', captureSelection: false, expand: false },
 }
 
+/**
+ * La tecla / escribe una barra en línea. MathLive la convierte en una
+ * fracción que se lleva todo lo que sigue: 3/4+5/6 quedaba 3/(4 + 5/6).
+ * La fracción vertical sigue en su tecla del teclado virtual.
+ */
+const TECLAS_BARRA = ['/', '[NumpadDivide]']
+export function sinTeclaDeFraccion(mf: MathfieldElement) {
+  mf.keybindings = mf.keybindings.filter((k) => !TECLAS_BARRA.includes(k.key))
+}
+
 /** Teclado virtual: solo lo que los motores entienden. */
 window.mathVirtualKeyboard.layouts = [
   {

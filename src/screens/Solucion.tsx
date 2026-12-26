@@ -3,8 +3,9 @@ import { conceptos } from '../content/concepts'
 import { minis } from '../content/mini'
 import { semillaNueva } from '../engine/rng'
 import { variables, type Nodo } from '../expr/ast'
-import { leerProblema, type Lectura } from '../expr/parse'
-import { textoDe } from '../expr/tokens'
+import { aclarar } from '../expr/aclarar'
+import { leerProblema, type Aviso, type Lectura } from '../expr/parse'
+import { latexDe } from '../expr/tokens'
 import { porQueNo, temaCercano } from '../motores/cercano'
 import { despachar } from '../motores/registro'
 import type { Motor } from '../motores/tipos'
@@ -63,6 +64,32 @@ function PreguntaMixto({ error }: { error: Extract<Lectura, { ok: false }>['erro
   )
 }
 
+/** Un problema que se puede leer de dos maneras: cómo lo leí, por qué, y un botón con la otra lectura. */
+function EsDecir({ ast, avisos }: { ast: Nodo; avisos: Aviso[] }) {
+  const claro = useMemo(() => aclarar(ast, avisos), [ast, avisos])
+  return (
+    <>
+      <p className="solucion-es-decir">
+        <span className="solucion-es-decir-titulo">Es decir:</span>
+        <ExpresionAnimada frame={{ expr: claro }} />
+      </p>
+      {avisos.map((a) => {
+        const otra = leerProblema(a.otra)
+        return (
+          <div key={a.id} className="solucion-lectura">
+            <p className="solucion-aviso">{a.mensaje}</p>
+            {otra.ok && (
+              <a className="solucion-opcion" href={href(rutas.resolver(a.otra))}>
+                <span>{a.pregunta}</span>
+                <ExpresionAnimada frame={{ expr: otra.ast }} />
+              </a>
+            )}
+          </div>
+        )
+      })}
+    </>
+  )
+}
 
 /** "Practicar uno igual": la misma forma con otros números, y revisar la respuesta. */
 function PracticarIgual({ motor, problema }: { motor: Motor<unknown>; problema: unknown }) {
@@ -102,7 +129,8 @@ function PracticarIgual({ motor, problema }: { motor: Motor<unknown>; problema: 
             <button type="button" className="boton boton-chico" onClick={() => setSemilla(semillaNueva())}>
               Otro
             </button>
-            <a className="boton-texto" href={href(rutas.resolver(textoDe(expr)))}>
+            {/* En LaTeX la fracción ya no es ambigua: no sale el aviso de 3/4x. */}
+            <a className="boton-texto" href={href(rutas.resolver(latexDe(expr)))}>
               Ver cómo se resuelve
             </a>
           </>
@@ -248,11 +276,7 @@ export function Solucion() {
         <div className="solucion-problema">
           <ExpresionAnimada frame={{ expr: lectura.ast }} grande />
         </div>
-        {lectura.avisos.map((a) => (
-          <p key={a.id} className="solucion-aviso">
-            {a.mensaje}
-          </p>
-        ))}
+        {lectura.avisos.length > 0 && <EsDecir ast={lectura.ast} avisos={lectura.avisos} />}
         <VolverAEscribir problema={problema} texto="No es eso: corregirlo" />
       </section>
 

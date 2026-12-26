@@ -52,8 +52,16 @@ Es para el estudiante que tiene un problema **hoy**, por ejemplo uno de la tarea
   - −3² = −9 y (−3)² = 9. Al escribir −3² se muestra una nota.
   - La multiplicación sin signo tiene la misma prioridad que la de con signo: 6 ÷ 2(1 + 2) = 9. Se muestra una nota que dice que algunos libros y calculadoras dan 1 y recomienda usar paréntesis.
   - "3/4" entre dos números es una fracción y se agrupa primero: 6 ÷ 3/4 = 8.
+  - En un exponente no se agrupa: el exponente sin paréntesis es solo el número completo con su signo (x^10, x^-1), una letra o un paréntesis. 2^4/2 = (2^4)/2 = 8 y x^2/3 = (x^2)/3; para lo otro se escribe x^(2/3).
+  - Varias barras seguidas van de izquierda a derecha: x/2/3 = (x/2)/3 y 12/2/3 = 2.
+  - 3/4x es ¾ · x y 6 ÷ 2x es (6 ÷ 2) · x. 2^3^2 es 2^(3²).
   - División entre cero: "no está definido".
   - Decimales: todavía no se aceptan. **Siguiente mejora**, porque son comunes en el examen de admisión de la USAC.
+- **"Así entendí tu problema" (hecho):** si el problema se puede leer de dos maneras, debajo del dibujo salen "Es decir:" (el problema con · y paréntesis), una nota corta y un botón que abre la otra lectura. Si es claro, no sale nada de eso.
+  - Los casos son los de `AvisoId` en `parse.ts`: 3/4x, 6 ÷ 2(1 + 2) y 6 ÷ 2x, −3², 2^3^2 y 2^4/2. El parser marca qué nodos se aclaran y reescribe el problema con paréntesis para la otra lectura (`Aviso.otra`); `expr/aclarar.ts` arma el "Es decir:". No cambia el valor.
+  - Un `\frac` ya dibujado no es ambiguo: \frac{3}{4}x no avisa. Por eso los enlaces que arma la app usan LaTeX.
+  - En MathLive la tecla / escribe una barra en línea (`sinTeclaDeFraccion` en `mathlive.ts`), porque su fracción se llevaba todo lo que sigue. La fracción vertical está en el teclado virtual.
+  - Límites de MathLive: después de una letra el cursor se queda en el exponente (se sale con →), y al teclear 2^3^2 se pierde el 3.
 - **Ecuaciones:** la explicación principal es "hacer lo mismo en los dos lados", con la balanza. "Pasa al otro lado con el signo contrario" solo aparece como atajo, en una nota. Los generadores de Aprender enseñan lo mismo.
   - Orden de los pasos: quitar paréntesis y repartir fracciones, multiplicar los dos lados por el mcm para quitar fracciones, juntar términos parecidos, llevar la letra a la izquierda, llevar los números a la derecha y dividir entre el número que acompaña a la letra.
   - Los tres casos: una solución, sin solución (queda algo como 0 = 5) e infinitas soluciones (0 = 0). Cada uno se explica en palabras y con la balanza (inclinada si nunca se cumple).
@@ -102,6 +110,7 @@ src/
 ├─ expr/            Núcleo compartido nuevo
 │                     · ast.ts       tipos del árbol (Nodo)
 │                     · parse.ts     texto o LaTeX de MathLive → AST, con avisos
+│                     · aclarar.ts   el mismo problema con · y paréntesis ("Es decir:")
 │                     · evaluar.ts   valor exacto con Fraction
 │                     · tokens.ts    AST → tokens con clave estable, y AST → LaTeX
 │                     · construir.ts atajos para armar árboles con ids elegidos
@@ -402,7 +411,7 @@ El repositorio está listo para importarse en Vercel; el autor lo conecta cuando
    - **Decisiones:** todo propio, sin librerías en la página (una librería solo para pruebas se pide aparte, si hace falta al factorizar); "1/2x" en texto es ½·x, con aviso; e e i siguen siendo letras; √(x²) = |x| con nota, y responder x es "casi" (solo vale si x ≥ 0); sin BigInt por ahora.
    - **Interfaz:** se mejora "Así entendí tu problema" (no hay pantalla nueva) para aclarar casos ambiguos con · y paréntesis; teclado con letras y √; la tarea (Simplificar, Expandir, Factorizar) se elige antes de resolver, con Simplificar marcada. Cada pantalla se describe al autor antes de hacerla.
    - **Arquitectura aprobada:** `Resultado` de tipo expresión con condiciones de dominio, tareas por motor, comprobación con forma normal y con puntos (si no están de acuerdo, no se muestra la solución) y la carpeta `src/algebra/`. Separar `detectar` y `resolver` para cargar cada motor solo cuando se usa va en su propio PR.
-   - **Etapas:** 0, huellas **(hecha)** → mejorar "Así entendí tu problema" → 1, núcleo sin cambios visibles → carga perezosa de motores → 2, motor "Expandir y simplificar" → 2b, Aprender (nodos nuevos, lección y diagnóstico) → 3, fracciones algebraicas → factorizar → …
+   - **Etapas:** 0, huellas **(hecha)** → mejorar "Así entendí tu problema" **(hecha)** → 1, núcleo sin cambios visibles → carga perezosa de motores → 2, motor "Expandir y simplificar" → 2b, Aprender (nodos nuevos, lección y diagnóstico) → 3, fracciones algebraicas → factorizar → …
    - **Para después (no se construye todavía):** modo "¿Qué harías ahora?" (elegir el paso entre 2 o 3 opciones; las equivocadas salen del catálogo de errores) y botón "Me perdí aquí" en cada paso.
 4. **Después de Resolver:**
    - decimales en los motores (siguiente mejora, por el examen de la USAC);

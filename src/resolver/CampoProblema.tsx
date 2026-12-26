@@ -64,7 +64,7 @@ export function CampoProblema({
     if (modo !== 'mathlive' || !caja.current) return
     let quitar = () => {}
     let vivo = true
-    cargar().then(({ MathfieldElement, macros }) => {
+    cargar().then(({ MathfieldElement, macros, sinTeclaDeFraccion }) => {
       if (!vivo || !caja.current) return
       const mf = new MathfieldElement()
       mf.id = id
@@ -73,6 +73,7 @@ export function CampoProblema({
       caja.current.appendChild(mf)
       mf.macros = { ...mf.macros, ...macros }
       mf.smartMode = false
+      sinTeclaDeFraccion(mf)
       mf.mathVirtualKeyboardPolicy = 'auto'
       // Solo pasa a MathLive lo que el parser entendió y regeneró: nunca el texto crudo.
       const l = leerProblema(valor.current)
@@ -162,7 +163,7 @@ export function CampoProblema({
 
       {modo === 'mathlive' && (
         <p className="campo-ayuda">
-          Con el teclado de la computadora: escribe / para una fracción y usa la flecha → para salir de ella. Enter resuelve.
+          Con el teclado de la computadora: escribe 3/4 para una fracción y usa paréntesis si abajo va más de una cosa, como 1/(2x). La flecha → sale del exponente. Enter resuelve.
         </p>
       )}
 

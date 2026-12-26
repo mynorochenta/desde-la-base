@@ -1,12 +1,12 @@
-total	32775 9a2a1ff9d538d875
-1	1000 2e18921257be809a	2x	→	7 \cdot \frac{2}{3}
+total	32775 27431ca9f2d0f88d
+1	1000 d21aa0ca4ce47062	2x	→	7 \cdot \frac{2}{3}
 2	1000 8abb3ba52af0c21d	5 \cdot \frac{1}{6}	→	(2 + 1) · (-9) - -2^2
 3	1000 88aa95eb60888e6b	5 - 2^2	→	5^-2 + 5/8 - 11 · 1
 4	1000 0ffd1fc671aad9fe	12 ÷ (4 + 7) - 8/3 ÷ (-2)	→	-x - 9 = x + 15
 5	1000 c146165ce359f46c	2(x - 15) = x - 4	→	x - 4 = 14
 6	1000 50097fae952344c8	-(x + 7) = 4	→	 35i
-7	1000 5c12630aabf59590	100\mixto{1}{1}{2}~	→	1²12ab
-8	1000 7158e3795efb3fad	x:\mixto{1}{1}{2}	→	\left(10\right)\frac{x}{2x}
+7	1000 f549ea5610528378	100\mixto{1}{1}{2}~	→	1²12ab
+8	1000 a10c397d397d9f3d	x:\mixto{1}{1}{2}	→	\left(10\right)\frac{x}{2x}
 9	1000 867e2a48a2787108	-5^{y-5}	→	a^{x}
 10	1000 ff7a5020202b8574	\frac{4-9x}{9^{y}}=\left(a\right)	→	-a-0
 11	1000 7b6c401761a47c53	\left(\frac{\frac{a}{3x}}{\left(11\right)}\right)	→	\frac{8x}{x}
